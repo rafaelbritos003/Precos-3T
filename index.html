@@ -1,0 +1,2743 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grupo 3T · Gestão de Preços</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Jost:wght@300;400;500;600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0A0907;
+  --bg2: #0F0D0B;
+  --card: rgba(14,12,11,.85);
+  --card2: rgba(20,17,15,.9);
+  --accent: #00C8DC;
+  --success: #1EC98A;
+  --error: #F43F5E;
+  --warning: #F59E0B;
+  --text: #F5F1EB;
+  --text2: #A09890;
+  --text3: #6B6058;
+  --border: rgba(255,255,255,.06);
+  --border2: rgba(255,255,255,.1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:#0A0907;color:var(--text);
+  font-family:'Jost',sans-serif;font-size:14px;
+  min-height:100vh;overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 60% 40% at 20% 10%,rgba(0,200,220,.04) 0%,transparent 60%),
+             radial-gradient(ellipse 40% 60% at 80% 80%,rgba(30,201,138,.03) 0%,transparent 60%);
+  pointer-events:none;z-index:0;
+}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── LOGIN ── */
+#login-screen{
+  position:fixed;inset:0;z-index:1000;background:#0A0907;
+  display:none;align-items:center;justify-content:center;animation:fadeIn .4s ease;
+}
+.login-box{
+  width:420px;background:var(--card);border:1px solid var(--border2);
+  border-radius:16px;padding:40px;backdrop-filter:blur(20px);
+  position:relative;overflow:hidden;
+}
+.login-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+}
+.login-logo{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;margin-bottom:4px}
+.login-logo span{color:var(--accent)}
+.login-sub{color:var(--text3);font-size:12px;margin-bottom:32px;font-family:'DM Mono',monospace}
+.login-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.login-input,.login-select{
+  width:100%;border:1px solid var(--border2);border-radius:8px;
+  padding:10px 14px;color:var(--text);font-family:'Jost',sans-serif;font-size:14px;
+  outline:none;transition:border .2s;margin-bottom:16px;
+}
+.login-input{background:rgba(255,255,255,.03)}
+.login-select{background:rgba(10,9,7,.95);cursor:pointer}
+.login-input:focus,.login-select:focus{border-color:var(--accent)}
+.login-btn{
+  width:100%;padding:12px;background:var(--accent);color:#0A0907;
+  font-family:'Jost',sans-serif;font-weight:600;font-size:14px;
+  border:none;border-radius:8px;cursor:pointer;transition:all .2s;
+}
+.login-btn:hover{background:#00dff5;transform:translateY(-1px)}
+.login-err{color:var(--error);font-size:12px;margin-top:8px;display:none}
+.login-demo{margin-top:16px;font-size:11px;color:var(--text3);font-family:'DM Mono',monospace}
+
+/* ── NAVBAR ── */
+#navbar{
+  position:fixed;top:0;left:0;right:0;height:54px;z-index:100;
+  background:rgba(10,9,7,.8);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:24px;
+}
+.nav-brand{display:flex;align-items:center;white-space:nowrap;font-family:'Playfair Display',serif;font-size:18px;font-weight:700}
+.nav-brand span{color:var(--accent)}
+.nav-tabs{display:flex;gap:4px;flex:1}
+.nav-tab{
+  padding:6px 14px;border-radius:6px;font-size:13px;font-weight:500;color:var(--text2);
+  cursor:pointer;transition:all .2s;border:none;background:transparent;font-family:'Jost',sans-serif;
+}
+.nav-tab:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.nav-tab.active{color:var(--accent);background:rgba(0,200,220,.08)}
+.nav-right{display:flex;align-items:center;gap:12px;margin-left:auto}
+.nav-unit{
+  font-size:12px;font-family:'DM Mono',monospace;color:var(--text2);
+  background:rgba(255,255,255,.04);padding:4px 10px;border-radius:20px;border:1px solid var(--border2);
+}
+.nav-unit span{color:var(--accent)}
+.nav-logout{
+  font-size:12px;color:var(--text3);cursor:pointer;padding:4px 10px;
+  border-radius:6px;border:1px solid var(--border);background:transparent;
+  font-family:'Jost',sans-serif;transition:all .2s;
+}
+.nav-logout:hover{color:var(--error);border-color:var(--error)}
+
+/* NOTIF BELL */
+.nav-bell{
+  position:relative;cursor:pointer;padding:6px 10px;border-radius:8px;
+  border:1px solid var(--border);background:transparent;transition:all .2s;
+  font-size:16px;line-height:1;
+}
+.nav-bell:hover{border-color:var(--accent);background:rgba(0,200,220,.06)}
+.nav-bell-badge{
+  position:absolute;top:2px;right:2px;
+  min-width:16px;height:16px;border-radius:8px;
+  background:var(--error);color:#fff;font-size:9px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;padding:0 3px;
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* ── NOTIF PANEL ── */
+#notif-panel{
+  position:fixed;top:62px;right:16px;width:360px;z-index:200;
+  background:var(--card2);border:1px solid var(--border2);border-radius:12px;
+  backdrop-filter:blur(24px);overflow:hidden;
+  animation:dropIn .2s ease;display:none;
+  box-shadow:0 16px 48px rgba(0,0,0,.6);
+}
+@keyframes dropIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.notif-header{
+  padding:14px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.notif-title{font-size:13px;font-weight:600}
+.notif-actions{display:flex;gap:8px;align-items:center}
+.notif-mark-all{
+  font-size:11px;color:var(--accent);cursor:pointer;
+  font-family:'Jost',sans-serif;background:none;border:none;
+}
+.notif-mark-all:hover{text-decoration:underline}
+.notif-list{max-height:360px;overflow-y:auto}
+.notif-item{
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  display:flex;gap:10px;cursor:pointer;transition:background .15s;
+}
+.notif-item:hover{background:rgba(255,255,255,.03)}
+.notif-item:last-child{border-bottom:none}
+.notif-item.unread{background:rgba(0,200,220,.03)}
+.notif-item.unread .notif-dot{background:var(--accent)}
+.notif-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--text3);
+  flex-shrink:0;margin-top:4px;
+}
+.notif-body{flex:1}
+.notif-text{font-size:12px;color:var(--text);line-height:1.5}
+.notif-text strong{color:var(--accent)}
+.notif-meta{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:3px}
+.notif-price-change{
+  display:inline-flex;align-items:center;gap:4px;
+  font-family:'DM Mono',monospace;font-size:11px;margin-top:4px;
+}
+.notif-empty{padding:24px;text-align:center;color:var(--text3);font-size:12px}
+
+/* ── APP ── */
+#app{display:none;padding-top:54px}
+.page{display:none;padding:32px 24px;max-width:1400px;margin:0 auto}
+.page.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── STORE VIEW ── */
+#store-view{display:none;padding-top:54px}
+.store-page{padding:28px 8px;max-width:1400px;margin:0 auto}
+.hero{margin-bottom:28px}
+.hero-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;line-height:1.2}
+.hero-title em{color:var(--accent);font-style:normal}
+.hero-sub{color:var(--text2);font-size:12px;margin-top:6px;font-family:'DM Mono',monospace}
+
+/* store kpi row */
+.store-kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.store-kpi{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:16px;position:relative;overflow:hidden;
+}
+.store-kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.store-kpi.c-accent::before{background:var(--accent)}
+.store-kpi.c-success::before{background:var(--success)}
+.store-kpi.c-warning::before{background:var(--warning)}
+.store-kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:6px}
+.store-kpi-val{font-family:'DM Mono',monospace;font-size:22px;font-weight:500}
+.store-kpi-sub{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* store price table */
+.store-card{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;
+  margin-bottom:16px;
+}
+.store-card-header{
+  padding:14px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.store-card-title{font-size:13px;font-weight:600}
+.store-toolbar{
+  display:flex;gap:10px;padding:12px 20px;border-bottom:1px solid var(--border);
+  align-items:center;flex-wrap:wrap;
+}
+.store-cat-pills{display:flex;gap:8px;padding:10px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+
+.store-table{width:100%;border-collapse:collapse}
+.store-table th{
+  padding:10px 16px;text-align:left;
+  background:rgba(255,255,255,.02);color:var(--text3);
+  font-family:'Jost',sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:.08em;
+  border-bottom:1px solid var(--border);font-weight:500;
+}
+.store-table td{padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle}
+.store-table tr:hover td{background:rgba(255,255,255,.015)}
+.store-table tr:last-child td{border-bottom:none}
+.store-prod-name{font-size:13px;font-weight:500;color:var(--text)}
+.store-prod-cat{font-size:10px;color:var(--text3)}
+
+/* inline price input */
+.price-inline-wrap{display:flex;align-items:center;gap:8px}
+.price-prefix{
+  font-family:'DM Mono',monospace;font-size:12px;color:var(--text3);
+}
+.price-inline{
+  background:rgba(255,255,255,.04);border:1px solid var(--border2);
+  border-radius:6px;padding:6px 10px;color:var(--text);
+  font-family:'DM Mono',monospace;font-size:14px;font-weight:500;
+  width:90px;text-align:right;outline:none;transition:all .2s;
+}
+.price-inline:focus{
+  border-color:var(--accent);background:rgba(0,200,220,.06);
+  color:var(--accent);box-shadow:0 0 0 2px rgba(0,200,220,.1);
+}
+.price-inline.changed{
+  border-color:var(--warning);background:rgba(245,158,11,.06);color:var(--warning);
+}
+.price-inline.saved{
+  border-color:var(--success);background:rgba(30,201,138,.06);color:var(--success);
+}
+.ref-badge{
+  font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);
+  background:rgba(255,255,255,.03);border:1px solid var(--border);
+  border-radius:4px;padding:2px 6px;white-space:nowrap;
+}
+.diff-badge{
+  font-family:'DM Mono',monospace;font-size:10px;padding:2px 6px;
+  border-radius:4px;white-space:nowrap;
+}
+.diff-up{background:rgba(244,63,94,.1);color:var(--error)}
+.diff-down{background:rgba(30,201,138,.1);color:var(--success)}
+.diff-eq{background:rgba(255,255,255,.04);color:var(--text3)}
+
+/* ── KPI STRIP (admin) ── */
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:28px}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kpi-card.kpi-accent::before{background:var(--accent)}
+.kpi-card.kpi-success::before{background:var(--success)}
+.kpi-card.kpi-warning::before{background:var(--warning)}
+.kpi-card.kpi-error::before{background:var(--error)}
+.kpi-card.kpi-cyan::before{background:#7B61FF}
+.kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:8px}
+.kpi-value{font-family:'DM Mono',monospace;font-size:24px;font-weight:500;color:var(--text)}
+.kpi-delta{font-size:11px;color:var(--text3);margin-top:4px}
+.kpi-delta.up{color:var(--success)}
+.kpi-delta.down{color:var(--error)}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:13px;font-weight:600;color:var(--text);letter-spacing:.02em}
+.card-sub{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace}
+.card-body{padding:20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+
+/* ── ADMIN PRICE TABLE ── */
+.table-wrap{overflow-x:auto}
+.price-table{width:100%;border-collapse:collapse;font-family:'DM Mono',monospace;font-size:12px}
+.price-table th{
+  padding:10px 14px;text-align:left;background:rgba(255,255,255,.02);color:var(--text3);
+  font-family:'Jost',sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:.08em;
+  font-weight:500;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1;
+}
+.price-table td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle}
+.price-table tr:hover td{background:rgba(255,255,255,.02)}
+.price-table tr:last-child td{border-bottom:none}
+.product-name{font-family:'Jost',sans-serif;font-size:13px;font-weight:500;color:var(--text)}
+.product-cat{font-size:10px;color:var(--text3)}
+.pcell{font-size:13px;font-family:'DM Mono',monospace}
+.pcell.highest{color:var(--error)}
+.pcell.lowest{color:var(--success)}
+.pcell.empty{color:var(--text3)}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10px;font-family:'Jost',sans-serif;font-weight:500}
+.badge-error{background:rgba(244,63,94,.1);color:var(--error);border:1px solid rgba(244,63,94,.2)}
+.badge-success{background:rgba(30,201,138,.1);color:var(--success);border:1px solid rgba(30,201,138,.2)}
+.badge-warning{background:rgba(245,158,11,.1);color:var(--warning);border:1px solid rgba(245,158,11,.2)}
+.badge-accent{background:rgba(0,200,220,.1);color:var(--accent);border:1px solid rgba(0,200,220,.2)}
+
+/* ── TOOLBAR ── */
+.toolbar{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.01);flex-wrap:wrap}
+.toolbar-btn{
+  padding:6px 14px;border-radius:6px;font-size:12px;font-weight:500;
+  border:1px solid var(--border2);background:transparent;color:var(--text2);
+  cursor:pointer;transition:all .2s;font-family:'Jost',sans-serif;display:flex;align-items:center;gap:6px;
+}
+.toolbar-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,200,220,.04)}
+.toolbar-btn.primary{background:var(--accent);color:#0A0907;border-color:var(--accent);font-weight:600}
+.toolbar-btn.primary:hover{background:#00dff5}
+.toolbar-search{
+  background:rgba(255,255,255,.03);border:1px solid var(--border2);border-radius:6px;
+  padding:6px 12px;color:var(--text);font-family:'Jost',sans-serif;font-size:12px;outline:none;width:200px;
+}
+.toolbar-search:focus{border-color:var(--accent)}
+.toolbar-search::placeholder{color:var(--text3)}
+.filter-pills{display:flex;gap:8px;padding:12px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.filter-pill{
+  padding:4px 12px;border-radius:20px;font-size:11px;cursor:pointer;
+  border:1px solid var(--border2);color:var(--text2);transition:all .15s;font-family:'Jost',sans-serif;
+}
+.filter-pill:hover{border-color:var(--accent);color:var(--accent)}
+.filter-pill.active{background:rgba(0,200,220,.1);border-color:var(--accent);color:var(--accent)}
+.toolbar-sep{width:1px;height:20px;background:var(--border);margin:0 4px}
+
+/* ── CHARTS ── */
+.chart-wrap{padding:20px;height:220px;position:relative}
+.chart-wrap canvas{max-height:180px}
+
+/* ── TOAST ── */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{
+  background:var(--card2);border:1px solid var(--border2);border-radius:8px;
+  padding:12px 16px;font-size:13px;display:flex;align-items:center;gap:10px;
+  min-width:240px;animation:slideIn .3s ease;backdrop-filter:blur(20px);
+}
+.toast.success{border-left:3px solid var(--success)}
+.toast.error{border-left:3px solid var(--error)}
+.toast.info{border-left:3px solid var(--accent)}
+@keyframes slideIn{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ── MODAL ── */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);
+  backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;
+}
+.modal{
+  background:var(--card2);border:1px solid var(--border2);border-radius:14px;
+  padding:28px;width:500px;max-width:95vw;position:relative;overflow:hidden;
+}
+.modal::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+}
+.modal-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:600;margin-bottom:4px}
+.modal-sub{color:var(--text2);font-size:12px;margin-bottom:24px;font-family:'DM Mono',monospace}
+.modal-field{margin-bottom:16px}
+.modal-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.modal-input,.modal-select{
+  width:100%;border:1px solid var(--border2);border-radius:7px;
+  padding:9px 13px;color:var(--text);font-family:'Jost',sans-serif;font-size:13px;outline:none;
+}
+.modal-input{background:rgba(255,255,255,.03);transition:border .2s}
+.modal-select{background:rgba(10,9,7,.95);cursor:pointer}
+.modal-input:focus{border-color:var(--accent)}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+.btn{padding:9px 20px;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer;font-family:'Jost',sans-serif;transition:all .2s}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-ghost:hover{border-color:var(--text2);color:var(--text)}
+.btn-primary{background:var(--accent);border:1px solid var(--accent);color:#0A0907;font-weight:600}
+.btn-primary:hover{background:#00dff5}
+
+/* ── HISTORY ── */
+.history-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:12px}
+.history-item:last-child{border-bottom:none}
+.history-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.history-time{font-family:'DM Mono',monospace;color:var(--text3);font-size:10px;min-width:90px}
+.history-text{color:var(--text2);flex:1}
+.history-text strong{color:var(--text)}
+
+/* ── RANKING ── */
+.rank-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.rank-row:last-child{border-bottom:none}
+.rank-num{font-family:'DM Mono',monospace;font-size:16px;color:var(--text3);min-width:28px}
+.rank-num.gold{color:#F59E0B}
+.rank-num.silver{color:#94A3B8}
+.rank-num.bronze{color:#CD7F32}
+.rank-bar-wrap{flex:1;background:rgba(255,255,255,.04);border-radius:3px;height:4px;overflow:hidden}
+.rank-bar{height:100%;border-radius:3px;background:var(--accent);transition:width .6s ease}
+.rank-name{min-width:110px;font-size:12px;color:var(--text)}
+.rank-value{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);min-width:60px;text-align:right}
+
+/* ── ANALYSIS ── */
+.heatmap-cell{display:inline-block;padding:4px 8px;border-radius:4px;font-family:'DM Mono',monospace;font-size:12px;text-align:center}
+.variance-row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.var-label{min-width:160px;font-size:12px;color:var(--text2)}
+.var-bar-bg{flex:1;height:6px;background:rgba(255,255,255,.04);border-radius:3px;overflow:hidden}
+.var-bar-fill{height:100%;border-radius:3px;transition:width .8s ease}
+.var-pct{min-width:44px;text-align:right;font-family:'DM Mono',monospace;font-size:11px;color:var(--text2)}
+
+/* ── CONFIG ── */
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border-bottom:none}
+.setting-info{flex:1}
+.setting-label{font-size:13px;font-weight:500}
+.setting-desc{font-size:11px;color:var(--text3);margin-top:2px}
+.toggle{width:40px;height:22px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid var(--border2);position:relative;cursor:pointer;transition:all .2s}
+.toggle.on{background:var(--accent)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle.on::after{transform:translateX(18px)}
+.upload-zone{border:2px dashed var(--border2);border-radius:10px;padding:32px;text-align:center;cursor:pointer;transition:all .2s}
+.upload-zone:hover{border-color:var(--accent);background:rgba(0,200,220,.02)}
+.upload-zone input{display:none}
+
+/* ── PENDING INDICATOR ── */
+.pending-bar{
+  background:rgba(245,158,11,.08);border-bottom:1px solid rgba(245,158,11,.2);
+  padding:8px 20px;display:flex;align-items:center;gap:10px;
+  font-size:12px;color:var(--warning);font-family:'Jost',sans-serif;
+}
+.pending-bar strong{font-family:'DM Mono',monospace}
+
+
+.brand-check-item{
+  display:flex;align-items:center;gap:8px;padding:7px 10px;
+  border:1px solid var(--border2);border-radius:6px;cursor:pointer;
+  transition:all .15s;font-size:12px;color:var(--text2);
+}
+.brand-check-item:hover{border-color:var(--accent);color:var(--accent)}
+.brand-check-item.checked{background:rgba(0,200,220,.08);border-color:var(--accent);color:var(--accent)}
+.brand-check-item input{display:none}
+.brand-check-dot{
+  width:14px;height:14px;border-radius:3px;border:1.5px solid currentColor;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:9px;
+}
+.btn-not-sold{
+  padding:5px 12px;border-radius:6px;font-size:11px;font-weight:500;
+  border:1px solid var(--border2);background:transparent;color:var(--text3);
+  cursor:pointer;transition:all .2s;font-family:'Jost',sans-serif;white-space:nowrap;
+}
+.btn-not-sold:hover{border-color:var(--error);color:var(--error);background:rgba(244,63,94,.06)}
+.btn-not-sold.active{
+  border-color:var(--error);color:var(--error);
+  background:rgba(244,63,94,.10);
+}
+tr.row-not-sold td{opacity:.45}
+tr.row-not-sold .price-inline-wrap{pointer-events:none;opacity:.3}
+tr.row-not-sold .store-prod-name{text-decoration:line-through;color:var(--text3)}
+
+@media(max-width:768px){
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .page,.store-page{padding:24px 12px}
+  .hero-title{font-size:22px}
+  .kpi-strip,.store-kpi-row{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="loading-overlay" style="
+  position:fixed;inset:0;z-index:9999;background:#0A0907;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+">
+  <div style="display:flex;align-items:center;justify-content:center">
+    <img src="https://media.licdn.com/dms/image/v2/D4D0BAQEdjcS4vK8Wlw/company-logo_200_200/company-logo_200_200/0/1706639590891/grupo3tbrasil_logo?e=2147483647&v=beta&t=WOZtHFCzZMi7BdTDb1Ac3m_-OwuQZ6H1y9PTsNcyaHI"
+      alt="Grupo 3T"
+      style="width:90px;height:90px;object-fit:contain;border-radius:12px;"
+      onerror="this.style.display='none';this.nextElementSibling.style.display='block'"
+    >
+    <div style="display:none;font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:#F5F1EB">
+      Grupo <span style="color:#00C8DC">3T</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center">
+    <div style="width:8px;height:8px;border-radius:50%;background:#00C8DC;animation:dot 1.2s .0s infinite both"></div>
+    <div style="width:8px;height:8px;border-radius:50%;background:#00C8DC;animation:dot 1.2s .2s infinite both"></div>
+    <div style="width:8px;height:8px;border-radius:50%;background:#00C8DC;animation:dot 1.2s .4s infinite both"></div>
+  </div>
+  <div style="font-family:'DM Mono',monospace;font-size:12px;color:#6B6058">Conectando ao servidor...</div>
+</div>
+<style>
+@keyframes dot{0%,80%,100%{transform:scale(0);opacity:.3}40%{transform:scale(1);opacity:1}}
+</style>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <img src="https://media.licdn.com/dms/image/v2/D4D0BAQEdjcS4vK8Wlw/company-logo_200_200/company-logo_200_200/0/1706639590891/grupo3tbrasil_logo?e=2147483647&v=beta&t=WOZtHFCzZMi7BdTDb1Ac3m_-OwuQZ6H1y9PTsNcyaHI"
+        alt="Grupo 3T"
+        style="width:72px;height:72px;object-fit:contain;border-radius:10px;margin-bottom:4px;display:block"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='block'"
+      >
+      <span style="display:none">Grupo <span style="color:var(--accent)">3T</span></span>
+    </div>
+    <div class="login-label">Selecionar unidade</div>
+    <select class="login-select" id="login-unit">
+      <option value="">— Selecione sua operação —</option>
+      <optgroup label="Admin">
+        <option value="admin">👑 Administrador Geral</option>
+      </optgroup>
+      <optgroup label="✈ Grupo GIG — Rio de Janeiro (GIG)">
+        <option value="gig-saideira">Saideira</option>
+        <option value="gig-coffee-byd">Coffee &amp; Byd Rio</option>
+        <option value="gig-saiderinha">Saiderinha</option>
+        <option value="gig-ventana">Ventana Fresh (Juice)</option>
+        <option value="gig-pasquim">Pasquim GIG</option>
+        <option value="gig-empanadas">Empanadas y Tal</option>
+        <option value="gig-empanadas-inter">Empanadas y Tal Internacional</option>
+      </optgroup>
+      <optgroup label="✈ Grupo GRU — São Paulo (GRU)">
+        <option value="gru-saideira">Saideira GRU</option>
+        <option value="gru-ventana">Ventana GRU</option>
+        <option value="gru-empanadas">Empanadas GRU</option>
+        <option value="gru-sodie">Sodie GRU</option>
+      </optgroup>
+      <optgroup label="✈ Grupo CGH — São Paulo (CGH)">
+        <option value="cgh-saideira">Saideira CGH</option>
+      </optgroup>
+      <optgroup label="✈ Grupo FLN — Florianópolis (FLN)">
+        <option value="fln-saideira">Saideira Floripa</option>
+        <option value="fln-empanadas">Empanadas Floripa</option>
+        <option value="fln-juice">Juice da Orla FLP</option>
+      </optgroup>
+      <optgroup label="✈ Grupo POA — Porto Alegre (POA)">
+        <option value="poa-saideira">Saideira POA</option>
+        <option value="poa-crave">Crave &amp; Meat POA</option>
+      </optgroup>
+      <optgroup label="✈ Grupo VIX — Vitória (VIX)">
+        <option value="vix-saideira">Saideira Vitória</option>
+        <option value="vix-crave">Crave &amp; Meat VIX</option>
+      </optgroup>
+      <optgroup label="✈ Grupo FOR — Fortaleza (FOR)">
+        <option value="for-saideira">Saideira Fortaleza</option>
+        <option value="for-empanadas">Empanadas y Tal Fortaleza</option>
+        <option value="for-empanadas-inter">Empanadas y Tal Fortaleza Inter</option>
+      </optgroup>
+    </select>
+    <div class="login-label">Senha</div>
+    <input class="login-input" type="password" id="login-pass" placeholder="••••••••">
+    <button class="login-btn" onclick="doLogin()">Entrar no sistema</button>
+    <div class="login-err" id="login-err">Senha incorreta. Tente novamente.</div>
+    <div class="login-demo">demo: senha "1234" para qualquer unidade</div>
+  </div>
+</div>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav id="navbar" style="display:none">
+  <div class="nav-brand">
+    <img src="https://media.licdn.com/dms/image/v2/D4D0BAQEdjcS4vK8Wlw/company-logo_200_200/company-logo_200_200/0/1706639590891/grupo3tbrasil_logo?e=2147483647&v=beta&t=WOZtHFCzZMi7BdTDb1Ac3m_-OwuQZ6H1y9PTsNcyaHI"
+      alt="Grupo 3T"
+      style="width:34px;height:34px;object-fit:contain;border-radius:6px;display:block"
+      onerror="this.style.display='none';this.nextElementSibling.style.display='block'"
+    >
+    <span style="display:none">Grupo <span>3T</span></span>
+  </div>
+  <div class="nav-tabs" id="nav-tabs-admin">
+    <button class="nav-tab active" onclick="showPage('dashboard',this)">Dashboard</button>
+    <button class="nav-tab" onclick="showPage('prices',this)">Gestão de Preços</button>
+    <button class="nav-tab" onclick="showPage('a5view',this)">📋 Cardápio A5</button>
+    <button class="nav-tab" onclick="showPage('config',this)">Configurações</button>
+  </div>
+  <!-- Gardil: editor first, dashboard, prices overview — no config, no bell -->
+  <div class="nav-tabs" id="nav-tabs-gardil" style="display:none">
+    <button class="nav-tab" id="gardil-tab-editor"    onclick="showGardilPage('editor',this)">Edição de Preços</button>
+    <button class="nav-tab" id="gardil-tab-dashboard" onclick="showGardilPage('dashboard',this)">Dashboard</button>
+    <button class="nav-tab" id="gardil-tab-prices"    onclick="showGardilPage('prices',this)">Gestão de Preços</button>
+    <button class="nav-tab" id="gardil-tab-a5"        onclick="showGardilPage('a5view',this)">📋 Cardápio A5</button>
+  </div>
+  <div class="nav-right">
+    <!-- Bell: only shown to admin -->
+    <button class="nav-bell" id="nav-bell" onclick="toggleNotifPanel()" style="display:none">
+      🔔
+      <div class="nav-bell-badge" id="bell-badge" style="display:none">0</div>
+    </button>
+    <div class="nav-unit">Unidade: <span id="nav-unit-name">—</span></div>
+    <button class="nav-logout" onclick="doLogout()">Sair</button>
+  </div>
+</nav>
+
+<!-- ═══ NOTIFICATION PANEL ═══ -->
+<div id="notif-panel">
+  <div class="notif-header">
+    <div class="notif-title">🔔 Notificações</div>
+    <div class="notif-actions">
+      <button class="notif-mark-all" onclick="markAllRead()">Marcar todas como lidas</button>
+    </div>
+  </div>
+  <div class="notif-list" id="notif-list"></div>
+</div>
+
+<!-- ═══ ADMIN WELCOME MODAL ═══ -->
+<div class="modal-backdrop" id="modal-welcome" style="display:none">
+  <div class="modal" style="width:540px">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+      <div style="font-size:28px">👑</div>
+      <div>
+        <div class="modal-title" style="margin-bottom:0">Bem-vindo, Admin</div>
+        <div style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace" id="welcome-time"></div>
+      </div>
+      <div style="margin-left:auto">
+        <div id="welcome-badge-wrap"></div>
+      </div>
+    </div>
+    <div style="height:1px;background:var(--border);margin:16px 0"></div>
+    <div style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">
+      Alterações desde seu último acesso
+    </div>
+    <div id="welcome-notif-list" style="max-height:280px;overflow-y:auto"></div>
+    <div style="height:1px;background:var(--border);margin:16px 0"></div>
+    <div style="display:flex;gap:10px;align-items:center" id="welcome-summary"></div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn btn-ghost" onclick="closeModal('modal-welcome');markAllRead()">Marcar tudo como lido</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-welcome')">Entrar no painel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     STORE VIEW (operador de loja)
+════════════════════════════════════ -->
+<div id="store-view">
+  <div class="store-page">
+
+    <div class="hero">
+      <div class="hero-title" id="store-hero-title">Meus <em>Preços</em></div>
+      <div class="hero-sub" id="store-hero-sub">// carregando...</div>
+    </div>
+
+    <!-- Gardil: sticky floating unit switcher -->
+    <div id="gardil-unit-bar" style="display:none">
+
+      <!-- Collapsed pill (shows when scrolled down) -->
+      <div id="gardil-pill" onclick="toggleGardilBar()"
+        style="position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:90;
+               background:rgba(0,200,220,.12);border:1px solid rgba(0,200,220,.35);
+               border-radius:20px;padding:5px 16px 5px 10px;
+               display:none;align-items:center;gap:8px;cursor:pointer;
+               backdrop-filter:blur(12px);box-shadow:0 4px 20px rgba(0,0,0,.4);
+               font-size:12px;color:var(--accent);font-family:'Jost',sans-serif;font-weight:500;
+               white-space:nowrap;transition:all .2s">
+        <span style="font-size:13px">✏️</span>
+        <span id="gardil-pill-label">Saideira GIG</span>
+        <span style="font-size:10px;opacity:.7">▼ trocar</span>
+      </div>
+
+      <!-- Expanded bar (shows at top, hides when scrolled) -->
+      <div id="gardil-bar-expanded"
+        style="background:rgba(0,200,220,.04);border:1px solid rgba(0,200,220,.2);
+               border-radius:8px;padding:12px 16px;margin-bottom:20px;
+               display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <span style="font-size:16px">✏️</span>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:600;color:var(--accent)">Gardil · Edição de preços</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:1px">Selecione a operação que deseja editar</div>
+        </div>
+        <select class="modal-select" id="gardil-store-unit-select"
+          style="width:auto;padding:7px 14px;font-size:13px;background:rgba(10,9,7,.95)"
+          onchange="onGardilStoreUnitChange()">
+        </select>
+      </div>
+    </div>
+
+    <!-- Store: access notice (hidden for Gardil) -->
+    <div id="store-access-notice" style="background:rgba(0,200,220,.04);border:1px solid rgba(0,200,220,.15);border-radius:8px;
+      padding:10px 16px;margin-bottom:20px;display:flex;align-items:center;gap:10px;">
+      <span style="font-size:16px">🔒</span>
+      <div>
+        <div style="font-size:12px;font-weight:600;color:var(--accent)">Acesso restrito à sua unidade</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:1px">
+          Você visualiza e edita apenas os preços da sua operação. As alterações salvas são enviadas automaticamente para o administrador.
+        </div>
+      </div>
+    </div>
+
+    <!-- Store KPIs -->
+    <div class="store-kpi-row">
+      <div class="store-kpi c-accent">
+        <div class="store-kpi-label">Produtos cadastrados</div>
+        <div class="store-kpi-val" id="sk-total">—</div>
+        <div class="store-kpi-sub" id="sk-filled">de <span>0</span> no catálogo</div>
+      </div>
+      <div class="store-kpi c-warning">
+        <div class="store-kpi-label">Pendentes de preço</div>
+        <div class="store-kpi-val" id="sk-missing">—</div>
+        <div class="store-kpi-sub">produtos sem valor</div>
+      </div>
+      <div class="store-kpi c-success">
+        <div class="store-kpi-label">Alterações hoje</div>
+        <div class="store-kpi-val" id="sk-today">0</div>
+        <div class="store-kpi-sub">nesta sessão</div>
+      </div>
+    </div>
+
+    <!-- Pending bar -->
+    <div class="pending-bar" id="store-pending-bar" style="display:none;border-radius:8px 8px 0 0;margin-bottom:-1px">
+      ✏️ <strong id="store-pending-count">0</strong> alterações pendentes — lembre-se de salvar!
+    </div>
+
+    <div class="store-card">
+      <div class="store-card-header">
+        <div>
+          <div class="store-card-title">Lista de Preços</div>
+          <div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:2px">edite os valores e clique em Salvar</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="toolbar-btn" id="store-save-a5-btn" style="display:none;border-color:#7B61FF;color:#7B61FF" onclick="saveA5Changes()">
+            📋 Salvar respostas A5
+          </button>
+          <button class="toolbar-btn primary" onclick="storeConfirmSave()">💾 Salvar preços</button>
+        </div>
+      </div>
+      <div class="store-toolbar">
+        <input class="toolbar-search" placeholder="🔍 Buscar produto..." id="store-search" oninput="renderStoreTable()">
+        <button class="toolbar-btn" onclick="showCSVModal()">📥 Importar CSV</button>
+        <button class="toolbar-btn" onclick="storeExportCSV()">📤 Exportar minha tabela</button>
+        <button class="toolbar-btn" id="store-add-product-btn" style="display:none" onclick="showAddProduct()">＋ Novo produto</button>
+      </div>
+      <div class="store-cat-pills" id="store-cat-pills"></div>
+      <div style="overflow-x:auto;max-height:65vh;overflow-y:auto">
+        <table class="store-table">
+          <thead>
+            <tr>
+              <th style="min-width:220px">Produto</th>
+              <th>Categoria</th>
+              <th>Referência</th>
+              <th>Meu Preço</th>
+              <th>Variação</th>
+              <th>Status</th>
+              <th style="min-width:120px;border-bottom:2px solid #7B61FF;background:rgba(123,97,255,.04)">
+                <div style="color:#7B61FF;font-size:11px;font-weight:600">📋 A5?</div>
+                <div style="font-size:9px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:1px">cardápio impresso</div>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="store-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     ADMIN VIEW
+════════════════════════════════════ -->
+<div id="app">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="hero">
+    <div class="hero-title">Painel <em>Principal</em> · Inteligência de Preços</div>
+    <div class="hero-sub" id="dash-subtitle">// visão consolidada</div>
+  </div>
+  <div class="kpi-strip" id="kpi-strip"></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">Variação por Categoria</div><div class="card-sub">min · média · max</div></div>
+      </div>
+      <div class="chart-wrap"><canvas id="chart-cat"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">Ranking de Unidades</div><div class="card-sub">índice médio vs. referência</div></div>
+      </div>
+      <div class="card-body" id="ranking-body" style="padding:16px 20px"></div>
+    </div>
+  </div>
+  <div class="grid-3">
+    <div class="card" style="grid-column:span 2">
+      <div class="card-header">
+        <div><div class="card-title">Dispersão · Top 10 Produtos</div><div class="card-sub">coeficiente de variação</div></div>
+      </div>
+      <div class="chart-wrap"><canvas id="chart-dispersion"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">Histórico Recente</div><div class="card-sub">últimas alterações</div></div>
+      </div>
+      <div class="card-body" id="dash-history" style="padding:12px 20px;max-height:220px;overflow-y:auto"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="card-header">
+      <div><div class="card-title">Alertas de Inconsistência</div><div class="card-sub">variação &gt;20% entre unidades</div></div>
+      <div id="alert-count" class="badge badge-success">0 alertas</div>
+    </div>
+    <div class="card-body" id="alerts-body"></div>
+  </div>
+</div>
+
+<!-- GESTÃO DE PREÇOS (admin read-only / gardil editable) -->
+<div class="page" id="page-prices">
+  <div class="hero">
+    <div class="hero-title" id="prices-hero-title">Gestão de <em>Preços</em></div>
+    <div class="hero-sub" id="prices-hero-sub">// carregando...</div>
+  </div>
+
+  <!-- Gardil: unit selector + save button -->
+  <div id="gardil-controls" style="display:none;margin-bottom:16px">
+    <div class="card" style="padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <div style="font-size:12px;color:var(--text2);font-weight:500">Editando preços da operação:</div>
+      <select class="modal-select" id="gardil-unit-select" style="width:auto;padding:7px 14px;font-size:13px"
+        onchange="onGardilUnitChange()"></select>
+      <div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace" id="gardil-pending-label"></div>
+      <button class="toolbar-btn primary" style="margin-left:auto" onclick="gardilSave()">💾 Salvar alterações</button>
+    </div>
+  </div>
+
+  <!-- Admin: info banner -->
+  <div id="admin-prices-banner" style="background:rgba(245,158,11,.05);border:1px solid rgba(245,158,11,.2);border-radius:8px;
+    padding:10px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px">
+    <span style="font-size:15px">ℹ️</span>
+    <div style="font-size:12px;color:var(--text2)">
+      Esta tabela é <strong style="color:var(--warning)">somente leitura</strong> para o admin.
+      Cada unidade edita apenas sua própria coluna ao fazer login. As células em
+      <span style="color:var(--success)">verde</span> = mais barato · <span style="color:var(--error)">vermelho</span> = mais caro entre as operações.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <input class="toolbar-search" placeholder="🔍 Buscar produto..." id="search-product" oninput="filterProducts()">
+      <div class="toolbar-sep"></div>
+      <button class="toolbar-btn" onclick="exportCSV()">📤 Exportar CSV</button>
+      <button class="toolbar-btn" onclick="showAddProduct()">＋ Novo produto</button>
+      <div style="margin-left:auto;font-size:11px;color:var(--text3);font-family:'DM Mono',monospace" id="prices-mode-label">
+        🔒 read-only
+      </div>
+    </div>
+    <div class="filter-pills" id="cat-pills"></div>
+    <div class="table-wrap" style="max-height:60vh;overflow-y:auto">
+      <table class="price-table" id="main-price-table">
+        <thead id="table-head"></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- CARDÁPIO A5 — visão admin/gardil (somente leitura) -->
+<div class="page" id="page-a5view">
+  <div class="hero">
+    <div class="hero-title">📋 Cardápio <em>A5</em></div>
+    <div class="hero-sub">// respostas das operações · somente leitura · atualizado em tempo real</div>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <input class="toolbar-search" placeholder="🔍 Buscar produto..." id="a5-search" oninput="renderA5AdminView()">
+      <div style="margin-left:auto;font-size:11px;color:var(--text3);font-family:'DM Mono',monospace">
+        ✓ sim &nbsp;✕ não &nbsp;· sem resposta
+      </div>
+    </div>
+    <div style="overflow-x:auto;max-height:65vh;overflow-y:auto">
+      <table class="price-table" id="a5-table">
+        <thead id="a5-table-head"></thead>
+        <tbody id="a5-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIGURAÇÕES -->
+<div class="page" id="page-config">
+  <div class="hero">
+    <div class="hero-title"><em>Configurações</em></div>
+    <div class="hero-sub">// preferências · unidades · notificações</div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Preferências</div></div>
+      <div class="card-body">
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Notificações de alteração</div><div class="setting-desc">Alertar admin quando uma loja editar preços</div></div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Alertas de variação automáticos</div><div class="setting-desc">Notificar quando diferença superar 20%</div></div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Histórico de alterações</div><div class="setting-desc">Registrar todas as mudanças de preço</div></div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Unidades cadastradas</div>
+        <button class="toolbar-btn" onclick="showAddUnit()">＋ Nova unidade</button>
+      </div>
+      <div id="units-list" style="padding:0"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="card-header"><div class="card-title">Limiar de Alertas por Categoria</div></div>
+    <div class="card-body" id="threshold-body"></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- TOASTS -->
+<div id="toast-container"></div>
+
+<!-- MODAL CSV -->
+<div class="modal-backdrop" id="modal-csv" style="display:none">
+  <div class="modal">
+    <div class="modal-title">Importar via CSV</div>
+    <div class="modal-sub">// formato: produto;preço (separado por ponto-e-vírgula)</div>
+    <div class="upload-zone" onclick="document.getElementById('csv-file').click()">
+      <input type="file" id="csv-file" accept=".csv" onchange="handleCSV(event)">
+      <div style="font-size:32px;margin-bottom:8px">📂</div>
+      <div style="font-size:13px;color:var(--text2)">Arraste ou clique para selecionar</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px;font-family:'DM Mono',monospace">formato: Produto;9.90</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-csv')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ADD PRODUCT (admin + gardil) -->
+<div class="modal-backdrop" id="modal-add-product" style="display:none">
+  <div class="modal" style="width:520px">
+    <div class="modal-title">Novo Produto</div>
+    <div class="modal-sub">// adicionar ao catálogo · escolha para quais marcas o produto se aplica</div>
+    <div class="modal-field">
+      <div class="modal-label">Nome do produto</div>
+      <input class="modal-input" id="np-name" placeholder="Ex: Açaí 400ml">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="modal-field">
+        <div class="modal-label">Categoria</div>
+        <select class="modal-select" id="np-cat">
+          <option>Bebidas</option>
+          <option>Conveniência</option>
+          <option>Doces & Confeitaria</option>
+          <option>Frutas & Açaí</option>
+          <option>Lanches & Sanduíches</option>
+          <option>Salgados</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <div class="modal-label">Preço de referência (R$)</div>
+        <input class="modal-input" id="np-price" type="number" step="0.01" placeholder="0,00">
+      </div>
+    </div>
+    <div class="modal-field">
+      <div class="modal-label">Marcas que vendem este produto</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Deixe todas marcadas para disponibilizar em todas as operações</div>
+      <div id="np-brands-wrap" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <!-- populated by JS -->
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-product')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addProduct()">Adicionar produto</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ADD UNIT -->
+<div class="modal-backdrop" id="modal-add-unit" style="display:none">
+  <div class="modal">
+    <div class="modal-title">Nova Operação</div>
+    <div class="modal-sub">// cadastrar nova operação de aeroporto</div>
+    <div class="modal-field">
+      <div class="modal-label">Nome da operação</div>
+      <input class="modal-input" id="nu-name" placeholder="Ex: Saideira BSB">
+    </div>
+    <div class="modal-field">
+      <div class="modal-label">Marca (conceito)</div>
+      <select class="modal-select" id="nu-brand">
+        <option>Saideira</option>
+        <option>Empanadas y Tal</option>
+        <option>Ventana Fresh</option>
+        <option>Coffee & Byd</option>
+        <option>Juice da Orla</option>
+        <option>Crave & Meat</option>
+        <option>Sodie</option>
+        <option>Pasquim</option>
+      </select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="modal-field">
+        <div class="modal-label">Grupo (aeroporto)</div>
+        <input class="modal-input" id="nu-group" placeholder="Ex: BSB" style="text-transform:uppercase">
+      </div>
+      <div class="modal-field">
+        <div class="modal-label">Código IATA</div>
+        <input class="modal-input" id="nu-airport" placeholder="Ex: BSB" style="text-transform:uppercase">
+      </div>
+    </div>
+    <div class="modal-field">
+      <div class="modal-label">Estado (UF)</div>
+      <select class="modal-select" id="nu-state">
+        <option value="AC">AC — Acre</option>
+        <option value="AL">AL — Alagoas</option>
+        <option value="AP">AP — Amapá</option>
+        <option value="AM">AM — Amazonas</option>
+        <option value="BA">BA — Bahia</option>
+        <option value="CE">CE — Ceará</option>
+        <option value="DF">DF — Distrito Federal</option>
+        <option value="ES">ES — Espírito Santo</option>
+        <option value="GO">GO — Goiás</option>
+        <option value="MA">MA — Maranhão</option>
+        <option value="MT">MT — Mato Grosso</option>
+        <option value="MS">MS — Mato Grosso do Sul</option>
+        <option value="MG">MG — Minas Gerais</option>
+        <option value="PA">PA — Pará</option>
+        <option value="PB">PB — Paraíba</option>
+        <option value="PR">PR — Paraná</option>
+        <option value="PE">PE — Pernambuco</option>
+        <option value="PI">PI — Piauí</option>
+        <option value="RJ">RJ — Rio de Janeiro</option>
+        <option value="RN">RN — Rio Grande do Norte</option>
+        <option value="RS">RS — Rio Grande do Sul</option>
+        <option value="RO">RO — Rondônia</option>
+        <option value="RR">RR — Roraima</option>
+        <option value="SC">SC — Santa Catarina</option>
+        <option value="SP" selected>SP — São Paulo</option>
+        <option value="SE">SE — Sergipe</option>
+        <option value="TO">TO — Tocantins</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-unit')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addUnit()">Cadastrar operação</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  DATA MODEL
+// ═══════════════════════════════════════════════════
+
+const UNITS_DEFAULT = [
+  // ── Grupo GIG · Rio de Janeiro (GIG) ──
+  {id:'gig-saideira',       name:'Saideira GIG',          full:'Saideira · GIG',                    group:'GIG', airport:'GIG', state:'RJ', brand:'Saideira'},
+  {id:'gig-coffee-byd',     name:'Coffee & Byd',          full:'Coffee & Byd Rio · GIG',            group:'GIG', airport:'GIG', state:'RJ', brand:'Coffee & Byd'},
+  {id:'gig-saiderinha',     name:'Saiderinha GIG',        full:'Saiderinha · GIG',                  group:'GIG', airport:'GIG', state:'RJ', brand:'Saideira'},
+  {id:'gig-ventana',        name:'Ventana GIG',           full:'Ventana Fresh (Juice) · GIG',       group:'GIG', airport:'GIG', state:'RJ', brand:'Ventana Fresh'},
+  {id:'gig-pasquim',        name:'Pasquim GIG',           full:'Pasquim · GIG',                     group:'GIG', airport:'GIG', state:'RJ', brand:'Pasquim'},
+  {id:'gig-empanadas',      name:'Empanadas GIG',         full:'Empanadas y Tal · GIG',             group:'GIG', airport:'GIG', state:'RJ', brand:'Empanadas y Tal'},
+  {id:'gig-empanadas-inter',name:'Empanadas Inter GIG',   full:'Empanadas y Tal Internacional · GIG',group:'GIG',airport:'GIG', state:'RJ', brand:'Empanadas y Tal'},
+  // ── Grupo GRU · São Paulo (GRU) ──
+  {id:'gru-saideira',       name:'Saideira GRU',          full:'Saideira · GRU',                    group:'GRU', airport:'GRU', state:'SP', brand:'Saideira'},
+  {id:'gru-ventana',        name:'Ventana GRU',           full:'Ventana · GRU',                     group:'GRU', airport:'GRU', state:'SP', brand:'Ventana Fresh'},
+  {id:'gru-empanadas',      name:'Empanadas GRU',         full:'Empanadas · GRU',                   group:'GRU', airport:'GRU', state:'SP', brand:'Empanadas y Tal'},
+  {id:'gru-sodie',          name:'Sodie GRU',             full:'Sodie · GRU',                       group:'GRU', airport:'GRU', state:'SP', brand:'Sodie'},
+  // ── Grupo CGH · São Paulo (CGH) ──
+  {id:'cgh-saideira',       name:'Saideira CGH',          full:'Saideira · CGH',                    group:'CGH', airport:'CGH', state:'SP', brand:'Saideira'},
+  // ── Grupo FLN · Florianópolis ──
+  {id:'fln-saideira',       name:'Saideira FLN',          full:'Saideira Floripa · FLN',            group:'FLN', airport:'FLN', state:'SC', brand:'Saideira'},
+  {id:'fln-empanadas',      name:'Empanadas FLN',         full:'Empanadas Floripa · FLN',           group:'FLN', airport:'FLN', state:'SC', brand:'Empanadas y Tal'},
+  {id:'fln-juice',          name:'Juice FLN',             full:'Juice da Orla · FLN',               group:'FLN', airport:'FLN', state:'SC', brand:'Juice da Orla'},
+  // ── Grupo POA · Porto Alegre ──
+  {id:'poa-saideira',       name:'Saideira POA',          full:'Saideira · POA',                    group:'POA', airport:'POA', state:'RS', brand:'Saideira'},
+  {id:'poa-crave',          name:'Crave & Meat POA',      full:'Crave & Meat · POA',                group:'POA', airport:'POA', state:'RS', brand:'Crave & Meat'},
+  // ── Grupo VIX · Vitória ──
+  {id:'vix-saideira',       name:'Saideira VIX',          full:'Saideira Vitória · VIX',            group:'VIX', airport:'VIX', state:'ES', brand:'Saideira'},
+  {id:'vix-crave',          name:'Crave & Meat VIX',      full:'Crave & Meat Vitória · VIX',        group:'VIX', airport:'VIX', state:'ES', brand:'Crave & Meat'},
+  // ── Grupo FOR · Fortaleza ──
+  {id:'for-saideira',       name:'Saideira FOR',          full:'Saideira Fortaleza · FOR',          group:'FOR', airport:'FOR', state:'CE', brand:'Saideira'},
+  {id:'for-empanadas',      name:'Empanadas FOR',         full:'Empanadas y Tal · FOR',             group:'FOR', airport:'FOR', state:'CE', brand:'Empanadas y Tal'},
+  {id:'for-empanadas-inter',name:'Empanadas Inter FOR',   full:'Empanadas y Tal Fortaleza Inter · FOR',group:'FOR',airport:'FOR',state:'CE',brand:'Empanadas y Tal'},
+];
+
+const PRODUCTS_DEFAULT = [
+  // ── Conveniência ──
+  {id:'p01', name:'3C Barra Proteica Chocolate',    cat:'Conveniência', ref:25.90},
+  {id:'p02', name:'3C Barra Proteica Cookies',      cat:'Conveniência', ref:25.90},
+  {id:'p03', name:'Embalagem Viagem',               cat:'Conveniência', ref: 4.00},
+  {id:'p04', name:'Halls Cereja',                   cat:'Conveniência', ref: 6.99},
+  {id:'p05', name:'Halls Extra Forte',              cat:'Conveniência', ref: 6.99},
+  {id:'p06', name:'Halls Menta',                    cat:'Conveniência', ref: 6.99},
+  {id:'p07', name:'Halls Morango',                  cat:'Conveniência', ref: 6.99},
+  {id:'p08', name:'Lacta 5 Star',                   cat:'Conveniência', ref:10.00},
+  {id:'p09', name:'Ouro Branco',                    cat:'Conveniência', ref: 3.49},
+  {id:'p10', name:'Sonho de Valsa',                 cat:'Conveniência', ref: 3.49},
+  {id:'p11', name:'Trident Hortelã',                cat:'Conveniência', ref: 6.99},
+  {id:'p12', name:'Trident Melancia',               cat:'Conveniência', ref: 6.99},
+  {id:'p13', name:'Trident Menta',                  cat:'Conveniência', ref: 6.99},
+  {id:'p14', name:'Trident Morango',                cat:'Conveniência', ref: 6.99},
+  {id:'p15', name:'Trident Tutti Frutti',           cat:'Conveniência', ref: 6.99},
+  // ── Frutas & Açaí ──
+  {id:'p16', name:'Salada de Frutas',               cat:'Frutas & Açaí', ref:19.90},
+  {id:'p17', name:'Salada de Frutas com Granola',   cat:'Frutas & Açaí', ref:22.90},
+  {id:'p18', name:'Salada de Frutas com Iogurte',   cat:'Frutas & Açaí', ref:24.90},
+  // ── Doces & Confeitaria ──
+  {id:'p19', name:'Donuts Ring Chocolate',          cat:'Doces & Confeitaria', ref:19.90},
+  {id:'p20', name:'Donuts Ring Morango',            cat:'Doces & Confeitaria', ref:19.90},
+  // ── Lanches & Sanduíches ──
+  {id:'p21', name:'Misto Pão de Forma',             cat:'Lanches & Sanduíches', ref:29.90},
+  {id:'p22', name:'Misto Ciabatta',                 cat:'Lanches & Sanduíches', ref:46.90},
+  {id:'p23', name:'Misto Pepperoni na Ciabatta',    cat:'Lanches & Sanduíches', ref:46.90},
+  {id:'p24', name:'Sanduíche Caesar',               cat:'Lanches & Sanduíches', ref:47.90},
+  {id:'p25', name:'Croissant Misto',                cat:'Lanches & Sanduíches', ref:49.90},
+  // ── Salgados ──
+  {id:'p26', name:'Empadão de Frango',              cat:'Salgados', ref:28.90},
+  {id:'p27', name:'Pão de Queijo',                  cat:'Salgados', ref:12.90},
+  {id:'p28', name:'Pão de Qj (Requeijão)',          cat:'Salgados', ref:19.90},
+  {id:'p29', name:'Pão de Qj (Queijo)',             cat:'Salgados', ref:19.90},
+  {id:'p30', name:'Pão de Qj (Presunto e Queijo)',  cat:'Salgados', ref:19.90},
+  {id:'p31', name:'Pão de Qj (Queijo, Orégano e Tomate)', cat:'Salgados', ref:19.90},
+  {id:'p32', name:'Pão de Qj (Ovo)',                cat:'Salgados', ref:19.90},
+  {id:'p33', name:'Kibe',                           cat:'Salgados', ref:15.90},
+  {id:'p34', name:'Empanadas',                      cat:'Salgados', ref:22.90},
+  // ── Bebidas ──
+  {id:'p35', name:'Água',                           cat:'Bebidas', ref: 9.90},
+  {id:'p36', name:'Coca Cola',                      cat:'Bebidas', ref:15.90},
+  {id:'p37', name:'Sprite',                         cat:'Bebidas', ref:15.90},
+  {id:'p38', name:'Guaraná',                        cat:'Bebidas', ref:15.90},
+  {id:'p39', name:'Suco Natural One',               cat:'Bebidas', ref:23.90},
+  {id:'p40', name:'Mate Leão',                      cat:'Bebidas', ref:17.90},
+  {id:'p41', name:'Água de Coco',                   cat:'Bebidas', ref:20.90},
+  {id:'p42', name:'Toddynho',                       cat:'Bebidas', ref:12.90},
+  {id:'p43', name:'Jungle Low',                     cat:'Bebidas', ref:23.90},
+  {id:'p44', name:'RedBull',                        cat:'Bebidas', ref:28.90},
+];
+
+// ── Live mutable arrays ──
+let PRODUCTS, UNITS;
+
+// ════════════════════════════════════════════════════
+//  SUPABASE CONFIG
+// ════════════════════════════════════════════════════
+const SB_URL  = 'https://ihosmsjhsuesastapgox.supabase.co';
+const SB_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlob3Ntc2poc3Vlc2FzdGFwZ294Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyNDQzNjksImV4cCI6MjA5MTgyMDM2OX0.PaMh25SzXxcIig3ZIs6aX0UtI-5yHVeDaeS5ga01ZrQ';
+const SB_HDR  = { 'Content-Type': 'application/json', 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY };
+
+async function sbGet(table, params = '') {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}?${params}`, { headers: SB_HDR });
+  if (!r.ok) { console.error('sbGet', table, await r.text()); return []; }
+  return r.json();
+}
+async function sbUpsert(table, body) {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}`, {
+    method: 'POST',
+    headers: { ...SB_HDR, 'Prefer': 'resolution=merge-duplicates' },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) console.error('sbUpsert', table, await r.text());
+}
+async function sbDelete(table, filter) {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}?${filter}`, {
+    method: 'DELETE', headers: SB_HDR
+  });
+  if (!r.ok) console.error('sbDelete', table, await r.text());
+}
+
+// ── uid helper ──
+function uid() { return Math.random().toString(36).slice(2,10); }
+
+// ════════════════════════════════════════════════════
+//  LOAD ALL DATA FROM SUPABASE
+// ════════════════════════════════════════════════════
+async function loadAllFromSupabase() {
+  showLoading(true);
+  try {
+    // ── Products ──
+    const dbProds = await sbGet('products', 'order=id');
+    if (dbProds.length > 0) {
+      PRODUCTS = dbProds.map(r => ({ id: r.id, name: r.name, cat: r.cat, ref: parseFloat(r.ref) }));
+    } else {
+      // First run — seed products into DB
+      PRODUCTS = PRODUCTS_DEFAULT.map(p => ({ ...p }));
+      await sbUpsert('products', PRODUCTS.map(p => ({ id: p.id, name: p.name, cat: p.cat, ref: p.ref })));
+    }
+
+    // ── Units ──
+    const dbUnits = await sbGet('units', 'order=grp,id');
+    if (dbUnits.length > 0) {
+      UNITS = dbUnits.map(r => ({ id: r.id, name: r.name, full: r.full_name, group: r.grp, airport: r.airport, brand: r.brand, state: r.state }));
+    } else {
+      // First run — seed units into DB
+      UNITS = UNITS_DEFAULT.map(u => ({ ...u }));
+      await sbUpsert('units', UNITS.map(u => ({ id: u.id, name: u.name, full_name: u.full, grp: u.group, airport: u.airport, brand: u.brand, state: u.state })));
+    }
+
+    // ── Prices ──
+    const dbPrices = await sbGet('prices', '');
+    PRICES = {};
+    PRODUCTS.forEach(p => { PRICES[p.id] = {}; });
+    if (dbPrices.length > 0) {
+      dbPrices.forEach(r => {
+        if (!PRICES[r.product_id]) PRICES[r.product_id] = {};
+        PRICES[r.product_id][r.unit_id] = parseFloat(r.price);
+      });
+    } else {
+      // First run — seed all prices at ref
+      const rows = [];
+      PRODUCTS.forEach(p => {
+        UNITS.forEach(u => {
+          PRICES[p.id][u.id] = p.ref;
+          rows.push({ product_id: p.id, unit_id: u.id, price: p.ref });
+        });
+      });
+      await sbUpsert('prices', rows);
+    }
+
+    // ── Not sold ──
+    const dbNS = await sbGet('not_sold', '');
+    NOT_SOLD = {};
+    dbNS.forEach(r => {
+      if (!NOT_SOLD[r.unit_id]) NOT_SOLD[r.unit_id] = [];
+      NOT_SOLD[r.unit_id].push(r.product_id);
+    });
+
+    // ── Cardápio A5 ──
+    const dbA5 = await sbGet('cardapio_a5', '');
+    CARDAPIO_A5 = {};
+    dbA5.forEach(r => {
+      if (!CARDAPIO_A5[r.unit_id]) CARDAPIO_A5[r.unit_id] = {};
+      CARDAPIO_A5[r.unit_id][r.product_id] = r.in_a5;
+    });
+
+    // ── History ──
+    const dbHist = await sbGet('history', 'order=ts.desc&limit=100');
+    HISTORY = dbHist.map(r => ({ id: r.id, ts: r.ts, unitId: r.unit_id, productId: r.product_id, oldPrice: r.old_price ? parseFloat(r.old_price) : null, newPrice: parseFloat(r.new_price) }));
+
+    // ── Notifications ──
+    const dbNotifs = await sbGet('notifications', 'order=ts.desc&limit=50');
+    NOTIFICATIONS = dbNotifs.map(r => ({ id: r.id, ts: r.ts, unitId: r.unit_id, unitName: r.unit_name, changes: r.changes, notSold: r.not_sold || 0, read: r.read }));
+
+  } catch(e) {
+    console.error('Erro ao carregar dados:', e);
+    toast('Erro de conexão com o servidor. Verifique sua internet.', 'error');
+  }
+  showLoading(false);
+}
+
+// ════════════════════════════════════════════════════
+//  SAVE FUNCTIONS (Supabase)
+// ════════════════════════════════════════════════════
+async function savePricesToDB(changes) {
+  // changes = [{product_id, unit_id, price}]
+  await sbUpsert('prices', changes);
+}
+async function saveNotSoldToDB(unitId) {
+  // Delete all for this unit then re-insert current
+  await sbDelete('not_sold', `unit_id=eq.${unitId}`);
+  const arr = NOT_SOLD[unitId] || [];
+  if (arr.length > 0) {
+    await sbUpsert('not_sold', arr.map(pid => ({ unit_id: unitId, product_id: pid })));
+  }
+}
+async function saveA5ToDB(unitId, rows) {
+  // rows = [{product_id, in_a5}] — upsert each answer
+  if (!rows.length) return;
+  await sbUpsert('cardapio_a5', rows.map(r => ({
+    unit_id: unitId, product_id: r.product_id, in_a5: r.in_a5
+  })));
+}
+async function saveHistoryEntry(entry) {
+  await sbUpsert('history', [{
+    id: entry.id, ts: entry.ts, unit_id: entry.unitId,
+    product_id: entry.productId, old_price: entry.oldPrice, new_price: entry.newPrice
+  }]);
+}
+async function saveNotification(notif) {
+  await sbUpsert('notifications', [{
+    id: notif.id, ts: notif.ts, unit_id: notif.unitId,
+    unit_name: notif.unitName, changes: notif.changes,
+    not_sold: notif.notSold || 0, read: notif.read
+  }]);
+}
+async function markNotifReadInDB(id) {
+  await fetch(`${SB_URL}/rest/v1/notifications?id=eq.${id}`, {
+    method: 'PATCH',
+    headers: { ...SB_HDR, 'Prefer': 'return=minimal' },
+    body: JSON.stringify({ read: true })
+  });
+}
+async function markAllNotifsReadInDB() {
+  await fetch(`${SB_URL}/rest/v1/notifications?read=eq.false`, {
+    method: 'PATCH',
+    headers: { ...SB_HDR, 'Prefer': 'return=minimal' },
+    body: JSON.stringify({ read: true })
+  });
+}
+async function saveProductToDB(product) {
+  await sbUpsert('products', [{ id: product.id, name: product.name, cat: product.cat, ref: product.ref }]);
+}
+async function deleteProductFromDB(pid) {
+  await sbDelete('products', `id=eq.${pid}`);
+  await sbDelete('prices',   `product_id=eq.${pid}`);
+  await sbDelete('not_sold', `product_id=eq.${pid}`);
+}
+async function saveUnitToDB(unit) {
+  await sbUpsert('units', [{ id: unit.id, name: unit.name, full_name: unit.full, grp: unit.group, airport: unit.airport, brand: unit.brand, state: unit.state }]);
+}
+
+// ── Loading overlay ──
+function showLoading(show) {
+  document.getElementById('loading-overlay').style.display = show ? 'flex' : 'none';
+}
+
+let PRICES        = {};
+let HISTORY       = [];
+let NOTIFICATIONS = [];
+let NOT_SOLD      = {};
+let CARDAPIO_A5   = {}; // { unitId: { productId: true|false } }
+let A5_PENDING    = {}; // { productId: true|false } — changes not yet saved
+
+let currentUser   = null;
+let activeCategory = 'all';
+let storeCategory  = 'all';
+let charts         = {};
+let storePending   = {};
+let sessionChanges = 0;
+let gardilPending  = {}; // pid -> price, for Gardil edits
+let gardilUnitId   = null;
+
+// Sync login dropdown with any units added in previous admin sessions
+// Will be called after loadAllFromSupabase on first load
+rebuildLoginDropdown();
+
+// ═══════════════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════════════
+
+function rebuildLoginDropdown() {
+  if (!UNITS || !UNITS.length) return; // not loaded yet
+  const groups = [...new Set(UNITS.map(u=>u.group))];
+  const groupLabels = {
+    GIG:'✈ Grupo GIG — Rio de Janeiro (GIG)',
+    GRU:'✈ Grupo GRU — São Paulo (GRU)',
+    CGH:'✈ Grupo CGH — São Paulo (CGH)',
+    FLN:'✈ Grupo FLN — Florianópolis (FLN)',
+    POA:'✈ Grupo POA — Porto Alegre (POA)',
+    VIX:'✈ Grupo VIX — Vitória (VIX)',
+    FOR:'✈ Grupo FOR — Fortaleza (FOR)',
+  };
+  let html = `<option value="">— Selecione sua operação —</option>
+    <optgroup label="Admin">
+      <option value="admin">👑 Administrador Geral</option>
+      <option value="gardil">✏️ Gardil</option>
+    </optgroup>`;
+  groups.forEach(g => {
+    const label = groupLabels[g] || ('✈ Grupo ' + g);
+    html += `<optgroup label="${label}">`;
+    UNITS.filter(u=>u.group===g).forEach(u => {
+      html += `<option value="${u.id}">${u.full}</option>`;
+    });
+    html += `</optgroup>`;
+  });
+  document.getElementById('login-unit').innerHTML = html;
+}
+
+async function doLogin() {
+  const unit = document.getElementById('login-unit').value;
+  const pass = document.getElementById('login-pass').value;
+  const err  = document.getElementById('login-err');
+  if (!unit) { err.textContent='Selecione uma operação.'; err.style.display='block'; return; }
+
+  // Password rules:
+  // admin   → "admin"
+  // gardil  → "admin"
+  // stores  → "1234"
+  const isAdmin  = unit === 'admin';
+  const isGardil = unit === 'gardil';
+  const isStore  = !isAdmin && !isGardil;
+  const correctPass = (isAdmin || isGardil) ? 'admin' : '1234';
+
+  if (pass !== correctPass) {
+    err.textContent = 'Senha incorreta. Tente novamente.';
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+
+  await loadAllFromSupabase();
+  rebuildLoginDropdown();
+
+  currentUser = unit;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('navbar').style.display = 'flex';
+
+  const unitObj = UNITS.find(u=>u.id===unit);
+  document.getElementById('nav-unit-name').textContent =
+    isAdmin  ? 'Admin Geral' :
+    isGardil ? 'Gardil' :
+    (unitObj?.name || unit);
+
+  if (isAdmin) {
+    // Full admin — read-only prices table, all dashboards
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('store-view').style.display = 'none';
+    document.getElementById('nav-tabs-admin').style.display = 'flex';
+    document.getElementById('nav-bell').style.display = 'flex';
+    initAdminApp();
+    showAdminNotifications();
+  } else if (isGardil) {
+    // Gardil — opens on editor (first tab), has dashboard + prices overview, no config, no bell
+    document.getElementById('app').style.display            = 'none';
+    document.getElementById('store-view').style.display     = 'block';
+    document.getElementById('nav-tabs-admin').style.display = 'none';
+    document.getElementById('nav-tabs-gardil').style.display= 'flex';
+    document.getElementById('nav-bell').style.display       = 'none';
+    // Mark editor tab as active
+    document.getElementById('gardil-tab-editor').classList.add('active');
+    initGardilView();
+  } else {
+    // Store operator — own prices only
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('store-view').style.display = 'block';
+    document.getElementById('nav-tabs-admin').style.display = 'none';
+    document.getElementById('nav-bell').style.display = 'none';
+    initStoreView();
+  }
+}
+
+document.getElementById('login-pass').addEventListener('keydown', async e => {
+  if (e.key === 'Enter') await doLogin();
+});
+
+function doLogout() {
+  storePending   = {};
+  sessionChanges = 0;
+  gardilPending  = {};
+  gardilUnitId   = null;
+  currentUser    = null;
+  // Remove Gardil scroll listener if active
+  if (_gardilScrollListener) {
+    window.removeEventListener('scroll', _gardilScrollListener);
+    _gardilScrollListener = null;
+  }
+  const pill = document.getElementById('gardil-pill');
+  if (pill) pill.style.display = 'none';
+  document.getElementById('login-screen').style.display    = 'flex';
+  document.getElementById('navbar').style.display          = 'none';
+  document.getElementById('app').style.display             = 'none';
+  document.getElementById('store-view').style.display      = 'none';
+  document.getElementById('nav-tabs-admin').style.display  = 'none';
+  document.getElementById('nav-tabs-gardil').style.display = 'none';
+  document.getElementById('login-unit').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('notif-panel').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════════════
+//  STORE VIEW — operador da loja
+// ═══════════════════════════════════════════════════
+
+function initGardilView() {
+  // Populate unit selector with all units
+  const sel = document.getElementById('gardil-store-unit-select');
+  sel.innerHTML = UNITS.map(u =>
+    `<option value="${u.id}">${u.full}</option>`
+  ).join('');
+
+  // Show gardil bar, hide access notice, show add product btn
+  document.getElementById('gardil-unit-bar').style.display       = 'block';
+  document.getElementById('gardil-bar-expanded').style.display   = 'flex';
+  document.getElementById('gardil-pill').style.display           = 'none';
+  document.getElementById('store-access-notice').style.display   = 'none';
+  document.getElementById('store-add-product-btn').style.display = 'flex';
+  // Reset A5 pending
+  A5_PENDING = {};
+  const a5btn = document.getElementById('store-save-a5-btn');
+  if (a5btn) a5btn.style.display = 'none';
+
+  // Default to first unit
+  gardilUnitId = UNITS[0]?.id || null;
+  sel.value    = gardilUnitId;
+  currentUser  = gardilUnitId;
+
+  updateGardilPillLabel();
+
+  const unit = UNITS.find(u=>u.id===gardilUnitId);
+  document.getElementById('store-hero-title').innerHTML =
+    'Preços · <em>' + (unit?.name || '') + '</em>';
+  document.getElementById('store-hero-sub').textContent =
+    '// Gardil · editando ' + (unit?.full || '') + ' · ' + (unit?.airport || '');
+
+  renderStoreCatPills();
+  renderStoreTable();
+  updateStoreKPIs();
+  initGardilScrollBehavior();
+}
+
+// ── Gardil floating pill helpers ──
+let _gardilScrollListener = null;
+function initGardilScrollBehavior() {
+  if (_gardilScrollListener) window.removeEventListener('scroll', _gardilScrollListener);
+  _gardilScrollListener = () => {
+    const scrolled = window.scrollY > 100;
+    const expanded = document.getElementById('gardil-bar-expanded');
+    const pill     = document.getElementById('gardil-pill');
+    if (!expanded || !pill) return;
+    expanded.style.display = scrolled ? 'none' : 'flex';
+    pill.style.display     = scrolled ? 'flex' : 'none';
+  };
+  window.addEventListener('scroll', _gardilScrollListener, {passive:true});
+}
+
+function toggleGardilBar() {
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function updateGardilPillLabel() {
+  const unit = UNITS.find(u=>u.id===gardilUnitId);
+  const el   = document.getElementById('gardil-pill-label');
+  if (el && unit) el.textContent = unit.name;
+}
+
+function onGardilStoreUnitChange() {
+  // Flush pending before switching
+  if (Object.keys(storePending).length > 0) {
+    if (!confirm('Você tem alterações não salvas. Trocar de operação vai descartá-las. Continuar?')) {
+      document.getElementById('gardil-store-unit-select').value = currentUser;
+      return;
+    }
+  }
+  storePending = {};
+  gardilUnitId = document.getElementById('gardil-store-unit-select').value;
+  currentUser  = gardilUnitId;
+
+  updateGardilPillLabel();
+
+  const unit = UNITS.find(u=>u.id===gardilUnitId);
+  document.getElementById('store-hero-title').innerHTML =
+    'Preços · <em>' + (unit?.name || '') + '</em>';
+  document.getElementById('store-hero-sub').textContent =
+    '// Gardil · editando ' + (unit?.full || '') + ' · ' + (unit?.airport || '');
+
+  updateStorePendingBar();
+  renderStoreCatPills();
+  renderStoreTable();
+  updateStoreKPIs();
+}
+
+function initStoreView() {
+  // Regular store operator
+  A5_PENDING = {};
+  document.getElementById('gardil-unit-bar').style.display       = 'none';
+  document.getElementById('store-access-notice').style.display   = 'flex';
+  document.getElementById('store-add-product-btn').style.display = 'none';
+
+  const unit = UNITS.find(u=>u.id===currentUser);
+  document.getElementById('store-hero-title').innerHTML =
+    'Preços · <em>'+(unit?.name || '')+'</em>';
+  document.getElementById('store-hero-sub').textContent =
+    '// '+unit.full+' · '+unit.state+' · ✈ Aeroporto '+unit.airport+' · Grupo '+unit.group;
+
+  renderStoreCatPills();
+  renderStoreTable();
+  updateStoreKPIs();
+}
+
+function renderStoreCatPills() {
+  const cats = ['all',...new Set(PRODUCTS.map(p=>p.cat))];
+  document.getElementById('store-cat-pills').innerHTML = cats.map(c=>`
+    <div class="filter-pill ${c===storeCategory?'active':''}"
+         onclick="setStoreCategory('${c}')">
+      ${c==='all'?'Todos os produtos':c}
+    </div>`).join('');
+}
+
+function setStoreCategory(cat) {
+  storeCategory = cat;
+  renderStoreCatPills();
+  renderStoreTable();
+}
+
+function renderStoreTable() {
+  const q = (document.getElementById('store-search')?.value||'').toLowerCase();
+  const prods = PRODUCTS.filter(p =>
+    (storeCategory==='all' || p.cat===storeCategory) &&
+    (!q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q))
+  );
+  const notSoldSet = NOT_SOLD[currentUser] || [];
+
+  document.getElementById('store-table-body').innerHTML = prods.map(p => {
+    const isNotSold  = notSoldSet.includes(p.id);
+    const current    = !isNotSold && storePending[p.id] !== undefined ? storePending[p.id]
+                     : (!isNotSold ? (PRICES[p.id]?.[currentUser] || '') : '');
+    const displayVal = current !== '' ? Number(current).toFixed(2) : '';
+    const hasChange  = storePending[p.id] !== undefined && !isNotSold;
+
+    let diffHtml = '';
+    if (!isNotSold && current !== '') {
+      const val  = parseFloat(current);
+      const diff = ((val - p.ref) / p.ref) * 100;
+      const cls  = Math.abs(diff) < 1 ? 'diff-eq' : diff > 0 ? 'diff-up' : 'diff-down';
+      const sign = diff > 0 ? '+' : '';
+      diffHtml = `<span class="diff-badge ${cls}">${sign}${diff.toFixed(1)}% ref</span>`;
+    }
+
+    return `<tr id="strow-${p.id}" class="${isNotSold?'row-not-sold':''}">
+      <td><div class="store-prod-name">${p.name}</div></td>
+      <td><span style="font-size:11px;color:var(--text3)">${p.cat}</span></td>
+      <td><span class="ref-badge">R$ ${p.ref.toFixed(2)}</span></td>
+      <td>
+        ${isNotSold
+          ? `<span style="font-size:11px;color:var(--error);font-family:'DM Mono',monospace">Não vendemos</span>`
+          : `<div class="price-inline-wrap">
+              <span class="price-prefix">R$</span>
+              <input class="price-inline ${hasChange?'changed':''}"
+                type="number" step="0.01" min="0"
+                value="${displayVal}"
+                placeholder="0,00"
+                data-pid="${p.id}"
+                data-orig="${PRICES[p.id][currentUser]||''}"
+                oninput="onStorePriceInput(this)"
+                onkeydown="onStorePriceKey(event,this)"
+                ${isNotSold?'disabled':''}
+              >
+            </div>`
+        }
+      </td>
+      <td>${diffHtml}</td>
+      <td>
+        <button class="btn-not-sold ${isNotSold?'active':''}"
+          onclick="toggleNotSold('${p.id}',this)"
+          title="${isNotSold?'Clique para voltar a vender':'Marcar que não vendemos este item'}">
+          ${isNotSold?'↩ Voltamos a vender':'Não Vendemos'}
+        </button>
+      </td>
+      <td style="background:rgba(123,97,255,.03)">
+        ${(()=>{
+          const saved   = CARDAPIO_A5[currentUser]?.[p.id];
+          const pending = A5_PENDING[p.id];
+          const current = pending !== undefined ? pending : saved;
+          const isYes   = current === true;
+          const isNo    = current === false;
+          const changed = pending !== undefined;
+          return `<div style="display:flex;gap:5px;align-items:center">
+            <button onclick="markA5('${p.id}',true)"
+              style="padding:4px 10px;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;
+                     font-family:'Jost',sans-serif;transition:all .15s;border:1px solid;
+                     ${isYes ? 'background:rgba(30,201,138,.15);border-color:var(--success);color:var(--success)' : 'background:transparent;border-color:var(--border2);color:var(--text3)'}">
+              Sim
+            </button>
+            <button onclick="markA5('${p.id}',false)"
+              style="padding:4px 10px;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;
+                     font-family:'Jost',sans-serif;transition:all .15s;border:1px solid;
+                     ${isNo ? 'background:rgba(244,63,94,.12);border-color:var(--error);color:var(--error)' : 'background:transparent;border-color:var(--border2);color:var(--text3)'}">
+              Não
+            </button>
+            ${changed ? '<span style="font-size:9px;color:#7B61FF;font-family:\'DM Mono\',monospace">●</span>' : ''}
+          </div>`;
+        })()}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function toggleNotSold(pid, btn) {
+  if (!NOT_SOLD[currentUser]) NOT_SOLD[currentUser] = [];
+  const arr = NOT_SOLD[currentUser];
+  const idx = arr.indexOf(pid);
+  if (idx === -1) { arr.push(pid); delete storePending[pid]; }
+  else { arr.splice(idx, 1); }
+  await saveNotSoldToDB(currentUser);
+  updateStorePendingBar();
+  updateStoreKPIs();
+  renderStoreTable();
+}
+
+function markA5(pid, value) {
+  // Mark locally, show save button, re-render
+  A5_PENDING[pid] = value;
+  const btn = document.getElementById('store-save-a5-btn');
+  if (btn) btn.style.display = 'flex';
+  renderStoreTable();
+}
+
+async function saveA5Changes() {
+  const count = Object.keys(A5_PENDING).length;
+  if (!count) { toast('Nenhuma resposta A5 pendente.', 'info'); return; }
+
+  // Apply to CARDAPIO_A5
+  if (!CARDAPIO_A5[currentUser]) CARDAPIO_A5[currentUser] = {};
+  const rows = [];
+  Object.entries(A5_PENDING).forEach(([pid, val]) => {
+    CARDAPIO_A5[currentUser][pid] = val;
+    rows.push({ product_id: pid, in_a5: val });
+  });
+
+  await saveA5ToDB(currentUser, rows);
+
+  A5_PENDING = {};
+  const btn = document.getElementById('store-save-a5-btn');
+  if (btn) btn.style.display = 'none';
+  renderStoreTable();
+  toast(`✓ ${count} resposta${count>1?'s':''} A5 salva${count>1?'s':''} e sincronizadas!`, 'success');
+}
+
+function renderA5AdminView() {
+  const q = (document.getElementById('a5-search')?.value||'').toLowerCase();
+  const prods = PRODUCTS.filter(p =>
+    !q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q)
+  );
+
+  // Header: produto + one col per unit
+  document.getElementById('a5-table-head').innerHTML = `<tr>
+    <th style="min-width:200px;position:sticky;left:0;z-index:2;background:#0F0D0B">Produto</th>
+    <th style="position:sticky;left:200px;z-index:2;background:#0F0D0B">Categoria</th>
+    ${UNITS.map(u => `
+      <th style="min-width:80px;text-align:center">
+        <div style="white-space:nowrap;font-size:11px">${u.name}</div>
+        <div style="font-size:9px;color:var(--accent);margin-top:1px">${u.airport}</div>
+      </th>`).join('')}
+    <th style="min-width:90px">Resumo</th>
+  </tr>`;
+
+  document.getElementById('a5-table-body').innerHTML = prods.map(p => {
+    const cells = UNITS.map(u => {
+      const val = CARDAPIO_A5[u.id]?.[p.id];
+      if (val === true)  return `<td style="text-align:center"><span style="font-size:16px" title="${u.full}: Sim">✅</span></td>`;
+      if (val === false) return `<td style="text-align:center"><span style="font-size:16px" title="${u.full}: Não">❌</span></td>`;
+      return `<td style="text-align:center"><span style="color:var(--text3);font-size:13px" title="${u.full}: Sem resposta">·</span></td>`;
+    }).join('');
+
+    const yes = UNITS.filter(u => CARDAPIO_A5[u.id]?.[p.id] === true).length;
+    const no  = UNITS.filter(u => CARDAPIO_A5[u.id]?.[p.id] === false).length;
+    const pen = UNITS.length - yes - no;
+
+    return `<tr>
+      <td style="position:sticky;left:0;z-index:1;background:#0A0907"><div class="product-name">${p.name}</div></td>
+      <td style="position:sticky;left:200px;z-index:1;background:#0A0907"><span style="font-size:11px;color:var(--text3)">${p.cat}</span></td>
+      ${cells}
+      <td>
+        <div style="font-family:'DM Mono',monospace;font-size:11px;line-height:1.6">
+          ${yes  > 0 ? `<div style="color:var(--success)">✓ ${yes} sim</div>` : ''}
+          ${no   > 0 ? `<div style="color:var(--error)">✕ ${no} não</div>` : ''}
+          ${pen  > 0 ? `<div style="color:var(--text3)">· ${pen} pendente</div>` : ''}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function onStorePriceInput(el) {
+  const pid  = el.dataset.pid;
+  const val  = parseFloat(el.value);
+  const orig = parseFloat(el.dataset.orig||'0');
+
+  if (!isNaN(val) && val > 0) {
+    storePending[pid] = val;
+    el.classList.add('changed');
+    el.classList.remove('saved');
+    // Update diff badge inline
+    const p   = PRODUCTS.find(x=>x.id===pid);
+    const row = document.getElementById('strow-'+pid);
+    if (row && p) {
+      const diff = ((val - p.ref) / p.ref) * 100;
+      const cls  = Math.abs(diff) < 1 ? 'diff-eq' : diff > 0 ? 'diff-up' : 'diff-down';
+      const sign = diff > 0 ? '+' : '';
+      const td   = row.querySelector('td:last-child');
+      if (td) td.innerHTML = `<span class="diff-badge ${cls}">${sign}${diff.toFixed(1)}% ref</span>`;
+    }
+  } else {
+    delete storePending[pid];
+    el.classList.remove('changed');
+  }
+  updateStorePendingBar();
+}
+
+function onStorePriceKey(e, el) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    // Jump to next input
+    const inputs = Array.from(document.querySelectorAll('.price-inline'));
+    const idx = inputs.indexOf(el);
+    if (inputs[idx+1]) inputs[idx+1].focus();
+  }
+  if (e.key === 'Escape') {
+    const orig = el.dataset.orig;
+    el.value = orig ? parseFloat(orig).toFixed(2) : '';
+    const pid = el.dataset.pid;
+    delete storePending[pid];
+    el.classList.remove('changed');
+    updateStorePendingBar();
+  }
+}
+
+function updateStorePendingBar() {
+  const count = Object.keys(storePending).length;
+  const bar   = document.getElementById('store-pending-bar');
+  document.getElementById('store-pending-count').textContent = count;
+  bar.style.display = count > 0 ? 'flex' : 'none';
+}
+
+function updateStoreKPIs() {
+  const total      = PRODUCTS.length;
+  const notSoldArr = NOT_SOLD[currentUser] || [];
+  const notSoldCnt = notSoldArr.length;
+  const active     = total - notSoldCnt;
+  const filled     = PRODUCTS.filter(p =>
+    !notSoldArr.includes(p.id) &&
+    (PRICES[p.id][currentUser] || storePending[p.id])
+  ).length;
+  const missing = active - filled;
+  document.getElementById('sk-total').textContent   = filled;
+  document.getElementById('sk-filled').innerHTML    = 'de <span>'+active+'</span> ativos ('+notSoldCnt+' não vendemos)';
+  document.getElementById('sk-missing').textContent = missing;
+  document.getElementById('sk-today').textContent   = sessionChanges;
+}
+
+async function storeConfirmSave() {
+  const count      = Object.keys(storePending).length;
+  const notSoldArr = NOT_SOLD[currentUser] || [];
+  if (count === 0 && notSoldArr.length === 0) {
+    toast('Nenhuma alteração pendente para salvar.', 'info');
+    return;
+  }
+
+  const unit    = UNITS.find(u=>u.id===currentUser);
+  const changes = [];
+  const priceRows = [];
+
+  Object.entries(storePending).forEach(([pid, newPrice]) => {
+    const oldPrice = PRICES[pid]?.[currentUser] || null;
+    PRICES[pid][currentUser] = newPrice;
+    sessionChanges++;
+    const entry = {id:uid(), ts:Date.now(), unitId:currentUser, productId:pid, oldPrice, newPrice};
+    HISTORY.unshift(entry);
+    changes.push({pid, oldPrice, newPrice});
+    priceRows.push({ product_id: pid, unit_id: currentUser, price: newPrice });
+    saveHistoryEntry(entry);
+    const el = document.querySelector(`.price-inline[data-pid="${pid}"]`);
+    if (el) { el.classList.remove('changed'); el.classList.add('saved'); el.dataset.orig = newPrice; }
+  });
+
+  // Save prices to Supabase
+  if (priceRows.length > 0) await savePricesToDB(priceRows);
+
+  // Save not-sold
+  await saveNotSoldToDB(currentUser);
+
+  // Create notification for admin
+  if (changes.length > 0 || notSoldArr.length > 0) {
+    const notif = {
+      id: uid(), ts: Date.now(),
+      unitId: currentUser, unitName: unit?.full || currentUser,
+      changes, notSold: notSoldArr.length, read: false,
+    };
+    NOTIFICATIONS.unshift(notif);
+    await saveNotification(notif);
+  }
+
+  storePending = {};
+  updateStorePendingBar();
+  updateStoreKPIs();
+
+  const parts = [];
+  if (count > 0) parts.push(`${count} preço${count>1?'s':''} atualizados`);
+  if (notSoldArr.length > 0) parts.push(`${notSoldArr.length} item${notSoldArr.length>1?'s':''} "Não Vendemos"`);
+  toast(`✓ Salvo: ${parts.join(' · ')} · Admin notificado`, 'success');
+
+  setTimeout(() => {
+    document.querySelectorAll('.price-inline.saved').forEach(el => el.classList.remove('saved'));
+  }, 2000);
+}
+
+function storeExportCSV() {
+  const rows = [['Produto','Categoria','Referência','Meu Preço','Variação %']];
+  PRODUCTS.forEach(p => {
+    const v = PRICES[p.id][currentUser];
+    const diff = v ? ((v-p.ref)/p.ref*100).toFixed(1) : '';
+    rows.push([p.name, p.cat, p.ref, v||'', diff]);
+  });
+  const csv = rows.map(r=>r.join(';')).join('\n');
+  const blob = new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'precos-'+currentUser+'-'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+  toast('CSV exportado!','success');
+}
+
+// ═══════════════════════════════════════════════════
+//  NOTIFICATIONS
+// ═══════════════════════════════════════════════════
+
+function showAdminNotifications() {
+  const unread = NOTIFICATIONS.filter(n=>!n.read).length;
+  const badge  = document.getElementById('bell-badge');
+  updateBellBadge();
+
+  if (unread > 0) {
+    // Show welcome modal with notification summary on login
+    setTimeout(() => {
+      renderWelcomeModal(unread);
+      document.getElementById('modal-welcome').style.display = 'flex';
+    }, 500);
+  } else {
+    toast('Tudo em dia — nenhuma notificação pendente.', 'info');
+  }
+}
+
+function renderWelcomeModal(unreadCount) {
+  const now = new Date();
+  const timeStr = now.toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'})
+    + ' · ' + now.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+  document.getElementById('welcome-time').textContent = '// ' + timeStr;
+
+  // Badge
+  document.getElementById('welcome-badge-wrap').innerHTML = `
+    <div style="background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.3);
+      border-radius:8px;padding:8px 14px;text-align:center">
+      <div style="font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:var(--error)">${unreadCount}</div>
+      <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em">não lidas</div>
+    </div>`;
+
+  // Notification list in modal
+  const unreadNotifs = NOTIFICATIONS.filter(n=>!n.read);
+  document.getElementById('welcome-notif-list').innerHTML = unreadNotifs.length === 0
+    ? '<div style="color:var(--text3);font-size:12px;padding:12px 0">Nenhuma notificação não lida.</div>'
+    : unreadNotifs.slice(0, 10).map(n => {
+        const unit = UNITS.find(u=>u.id===n.unitId);
+        const name = unit?.full || n.unitName || n.unitId;
+        const icon = unit?.type === 'airport' ? '✈' : '🏪';
+        const cnt  = n.changes.length;
+        const ago  = timeAgo(n.ts);
+        const shown = n.changes.slice(0, 3);
+        const more  = n.changes.length - 3;
+
+        const changeLines = shown.map(c => {
+          const p   = PRODUCTS.find(x=>x.id===c.pid);
+          const dir = c.newPrice > (c.oldPrice||0) ? '↑' : '↓';
+          const col = c.newPrice > (c.oldPrice||0) ? 'var(--error)' : 'var(--success)';
+          return `<div style="display:flex;align-items:center;gap:8px;padding:3px 0">
+            <span style="font-size:11px;color:var(--text2);flex:1">${p?.name||c.pid}</span>
+            ${c.oldPrice ? `<span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text3)">R$${c.oldPrice.toFixed(2)}</span>
+            <span style="color:var(--text3);font-size:10px">→</span>` : ''}
+            <span style="font-family:'DM Mono',monospace;font-size:11px;color:${col};font-weight:500">R$${c.newPrice.toFixed(2)} ${dir}</span>
+          </div>`;
+        }).join('');
+
+        return `<div style="background:rgba(0,200,220,.03);border:1px solid var(--border);border-radius:8px;
+          padding:12px;margin-bottom:8px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <span style="font-size:14px">${icon}</span>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:600;color:var(--text)">${name}</div>
+              <div style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace">${ago} · ${cnt} produto${cnt>1?'s':''} alterado${cnt>1?'s':''}</div>
+            </div>
+            <span style="font-size:11px;background:rgba(0,200,220,.1);color:var(--accent);
+              border:1px solid rgba(0,200,220,.2);border-radius:4px;padding:2px 8px">NOVO</span>
+          </div>
+          ${changeLines}
+          ${more > 0 ? `<div style="font-size:10px;color:var(--text3);margin-top:4px">+${more} mais alterações</div>` : ''}
+        </div>`;
+      }).join('')
+    + (unreadNotifs.length > 10 ? `<div style="text-align:center;font-size:11px;color:var(--text3);padding:8px">
+        +${unreadNotifs.length - 10} notificações mais antigas</div>` : '');
+
+  // Summary stats
+  const totalChanges = unreadNotifs.reduce((a,b) => a + b.changes.length, 0);
+  const unitsAffected = [...new Set(unreadNotifs.map(n=>n.unitId))].length;
+  document.getElementById('welcome-summary').innerHTML = `
+    <div style="flex:1;text-align:center;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:8px;padding:10px">
+      <div style="font-family:'DM Mono',monospace;font-size:18px;color:var(--accent)">${unreadNotifs.length}</div>
+      <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em">sessões de edição</div>
+    </div>
+    <div style="flex:1;text-align:center;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:8px;padding:10px">
+      <div style="font-family:'DM Mono',monospace;font-size:18px;color:var(--warning)">${totalChanges}</div>
+      <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em">preços alterados</div>
+    </div>
+    <div style="flex:1;text-align:center;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:8px;padding:10px">
+      <div style="font-family:'DM Mono',monospace;font-size:18px;color:var(--success)">${unitsAffected}</div>
+      <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em">unidades</div>
+    </div>`;
+}
+
+function toggleNotifPanel() {
+  const panel = document.getElementById('notif-panel');
+  const open  = panel.style.display === 'block';
+  panel.style.display = open ? 'none' : 'block';
+  if (!open) renderNotifList();
+}
+
+// Close on outside click
+document.addEventListener('click', e => {
+  const panel = document.getElementById('notif-panel');
+  const bell  = document.getElementById('nav-bell');
+  if (panel && bell && !panel.contains(e.target) && !bell.contains(e.target)) {
+    panel.style.display = 'none';
+  }
+});
+
+function renderNotifList() {
+  const list = document.getElementById('notif-list');
+  if (!NOTIFICATIONS.length) {
+    list.innerHTML = '<div class="notif-empty">Nenhuma notificação ainda.</div>';
+    return;
+  }
+  list.innerHTML = NOTIFICATIONS.slice(0,30).map(n => {
+    const unit = UNITS.find(u=>u.id===n.unitId);
+    const name = unit?.full || n.unitName || n.unitId;
+    const cnt  = n.changes.length;
+    const ago  = timeAgo(n.ts);
+    // Build price change list (max 3)
+    const shown = n.changes.slice(0,3);
+    const more  = n.changes.length - 3;
+    const changeLines = shown.map(c => {
+      const p    = PRODUCTS.find(x=>x.id===c.pid);
+      const dir  = c.newPrice > (c.oldPrice||0) ? '↑' : '↓';
+      const col  = c.newPrice > (c.oldPrice||0) ? '#F43F5E' : '#1EC98A';
+      return `<div class="notif-price-change">
+        <span style="font-size:11px;color:var(--text3)">${p?.name||c.pid}:</span>
+        ${c.oldPrice?`<span style="color:var(--text3)">R$${c.oldPrice.toFixed(2)}</span><span style="color:var(--text3)">→</span>`:''}
+        <span style="color:${col}">R$${c.newPrice.toFixed(2)} ${dir}</span>
+      </div>`;
+    }).join('');
+    return `<div class="notif-item ${n.read?'':'unread'}" onclick="markNotifRead('${n.id}',this)">
+      <div class="notif-dot"></div>
+      <div class="notif-body">
+        <div class="notif-text"><strong>${name}</strong> atualizou ${cnt} preço${cnt>1?'s':''}</div>
+        ${changeLines}
+        ${more>0?`<div style="font-size:10px;color:var(--text3);margin-top:4px">+${more} mais alterações</div>`:''}
+        <div class="notif-meta">${ago}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function markNotifRead(id, el) {
+  const n = NOTIFICATIONS.find(x=>x.id===id);
+  if (n) { n.read = true; await markNotifReadInDB(id); }
+  el.classList.remove('unread');
+  el.querySelector('.notif-dot').style.background = 'var(--text3)';
+  updateBellBadge();
+}
+
+async function markAllRead() {
+  NOTIFICATIONS.forEach(n=>n.read=true);
+  await markAllNotifsReadInDB();
+  renderNotifList();
+  updateBellBadge();
+}
+
+function updateBellBadge() {
+  const unread = NOTIFICATIONS.filter(n=>!n.read).length;
+  const badge  = document.getElementById('bell-badge');
+  badge.textContent = unread > 99 ? '99+' : unread;
+  badge.style.display = unread > 0 ? 'flex' : 'none';
+}
+
+// ═══════════════════════════════════════════════════
+//  ADMIN APP
+// ═══════════════════════════════════════════════════
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'config') initConfig();
+  if (id === 'prices') loadAllFromSupabase().then(() => initPricesPage());
+  if (id === 'a5view') loadAllFromSupabase().then(() => renderA5AdminView());
+}
+
+function showGardilPage(id, btn) {
+  document.querySelectorAll('#nav-tabs-gardil .nav-tab').forEach(t=>t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  if (id === 'editor') {
+    document.getElementById('app').style.display        = 'none';
+    document.getElementById('store-view').style.display = 'block';
+    // Reload fresh data from Supabase so A5 answers are in sync
+    loadAllFromSupabase().then(() => {
+      rebuildLoginDropdown();
+      initGardilView();
+    });
+
+  } else if (id === 'dashboard') {
+    document.getElementById('app').style.display        = 'block';
+    document.getElementById('store-view').style.display = 'none';
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-dashboard').classList.add('active');
+    // Initialize charts and data for dashboard
+    initAdminApp();
+
+  } else if (id === 'prices') {
+    document.getElementById('app').style.display        = 'block';
+    document.getElementById('store-view').style.display = 'none';
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-prices').classList.add('active');
+    loadAllFromSupabase().then(() => initPricesPage());
+
+  } else if (id === 'a5view') {
+    document.getElementById('app').style.display        = 'block';
+    document.getElementById('store-view').style.display = 'none';
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-a5view').classList.add('active');
+    loadAllFromSupabase().then(() => renderA5AdminView());
+  }
+}
+
+function initPricesPage() {
+  const isGardil = currentUser === 'gardil';
+
+  // Hero
+  document.getElementById('prices-hero-title').innerHTML =
+    isGardil ? 'Edição de <em>Preços</em> · Gardil' : 'Gestão de <em>Preços</em> · Admin';
+  document.getElementById('prices-hero-sub').textContent =
+    isGardil ? '// selecione a operação e edite os preços diretamente' :
+               '// visão consolidada · somente leitura';
+
+  // Show/hide controls
+  document.getElementById('gardil-controls').style.display      = isGardil ? 'block' : 'none';
+  document.getElementById('admin-prices-banner').style.display  = isGardil ? 'none'  : 'flex';
+  document.getElementById('prices-mode-label').textContent      = isGardil ? '✏️ modo edição' : '🔒 read-only';
+
+  if (isGardil) {
+    // Populate unit selector
+    const sel = document.getElementById('gardil-unit-select');
+    sel.innerHTML = UNITS.map(u => `<option value="${u.id}">${u.full}</option>`).join('');
+    gardilPending  = {};
+    gardilUnitId   = UNITS[0]?.id || null;
+    sel.value      = gardilUnitId;
+  }
+
+  renderAdminCategoryPills();
+  renderAdminPricesTable();
+}
+
+function initAdminApp() {
+  renderKPIs();
+  renderDashCharts();
+  renderRanking();
+  renderHistory();
+  renderAlerts();
+  renderAdminCategoryPills();
+  document.getElementById('dash-subtitle').textContent =
+    '// visão consolidada · '+UNITS.length+' unidades · '+PRODUCTS.length+' produtos';
+}
+
+// ── KPIs ──
+function renderKPIs() {
+  const allPrices = [];
+  PRODUCTS.forEach(p => UNITS.forEach(u => { if(PRICES[p.id][u.id]) allPrices.push(PRICES[p.id][u.id]); }));
+  const avg = allPrices.reduce((a,b)=>a+b,0)/allPrices.length;
+  let alerts = 0;
+  PRODUCTS.forEach(p => {
+    const vals = UNITS.map(u=>PRICES[p.id][u.id]).filter(Boolean);
+    if(vals.length>1) { const mn=Math.min(...vals),mx=Math.max(...vals); if((mx-mn)/mn>0.20) alerts++; }
+  });
+  const filled = allPrices.length;
+  // Count products that actually apply per unit (brand-filtered) as total
+  let brandTotal = 0;
+  UNITS.forEach(u => { PRODUCTS.forEach(p => { if(PRICES[p.id][u.id] !== undefined) brandTotal++; }); });
+  const coverage = allPrices.length;
+
+  // GRU + GIG (main hubs) vs others
+  const hubGroups   = ['GRU','GIG','CGH'];
+  const otherGroups = ['FLN','POA','VIX','FOR'];
+  const hubP=[], otherP=[];
+  PRODUCTS.forEach(p => {
+    UNITS.filter(u=>hubGroups.includes(u.group)).forEach(u=>{if(PRICES[p.id][u.id]) hubP.push(PRICES[p.id][u.id]);});
+    UNITS.filter(u=>otherGroups.includes(u.group)).forEach(u=>{if(PRICES[p.id][u.id]) otherP.push(PRICES[p.id][u.id]);});
+  });
+  const hubAvg   = hubP.length   ? hubP.reduce((a,b)=>a+b,0)/hubP.length   : 0;
+  const otherAvg = otherP.length ? otherP.reduce((a,b)=>a+b,0)/otherP.length : 1;
+  const unread = NOTIFICATIONS.filter(n=>!n.read).length;
+
+  // Count unique airports
+  const airports = [...new Set(UNITS.map(u=>u.airport))].length;
+
+  const kpis = [
+    {label:'Preço Médio Global',   value:'R$ '+avg.toFixed(2),  delta:'consolidado · todas operações',              deltaClass:'',         colorClass:'kpi-accent'},
+    {label:'Alertas de Variação',  value:alerts,                delta:alerts>5?'atenção recomendada':'dentro do normal', deltaClass:alerts>5?'down':'', colorClass:'kpi-error'},
+    {label:'Operações Ativas',     value:UNITS.length,          delta:airports+' aeroportos · '+PRODUCTS.length+' produtos', deltaClass:'', colorClass:'kpi-success'},
+    {label:'Hub vs. Interior',     value:hubAvg>0?'+'+((hubAvg/otherAvg-1)*100).toFixed(1)+'%':'—', delta:'GRU+GIG+CGH vs. FLN/POA/VIX/FOR', deltaClass:'down', colorClass:'kpi-warning'},
+    {label:'Notificações',         value:unread,                delta:unread>0?'não lidas — clique no sino':'em dia', deltaClass:unread>0?'down':'', colorClass:'kpi-cyan'},
+    {label:'Alterações (hist.)',   value:HISTORY.length,        delta:'total registrado no sistema',                deltaClass:'',         colorClass:'kpi-accent'},
+  ];
+  document.getElementById('kpi-strip').innerHTML = kpis.map(k=>`
+    <div class="kpi-card ${k.colorClass}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-delta ${k.deltaClass}">${k.delta}</div>
+    </div>`).join('');
+}
+
+// ── CHARTS ──
+function renderDashCharts() {
+  const cats = [...new Set(PRODUCTS.map(p=>p.cat))];
+  const catData = cats.map(cat => {
+    const vals = [];
+    PRODUCTS.filter(p=>p.cat===cat).forEach(p => UNITS.forEach(u => { if(PRICES[p.id][u.id]) vals.push(PRICES[p.id][u.id]); }));
+    return {cat, min:Math.min(...vals), avg:vals.reduce((a,b)=>a+b,0)/vals.length, max:Math.max(...vals)};
+  });
+  destroyChart('chart-cat');
+  charts['chart-cat'] = new Chart(document.getElementById('chart-cat'), {
+    type:'bar',
+    data:{
+      labels: cats.map(c=>c.replace('Bebidas ','B.')),
+      datasets:[
+        {label:'Mínimo', data:catData.map(d=>+d.min.toFixed(2)), backgroundColor:'rgba(30,201,138,.5)', borderColor:'#1EC98A', borderWidth:1},
+        {label:'Média',  data:catData.map(d=>+d.avg.toFixed(2)), backgroundColor:'rgba(0,200,220,.5)',  borderColor:'#00C8DC', borderWidth:1},
+        {label:'Máximo', data:catData.map(d=>+d.max.toFixed(2)), backgroundColor:'rgba(244,63,94,.5)',  borderColor:'#F43F5E', borderWidth:1},
+      ]
+    },
+    options: chartOpts('R$')
+  });
+
+  const prodVariance = PRODUCTS.map(p => {
+    const vals = UNITS.map(u=>PRICES[p.id][u.id]).filter(Boolean);
+    if(vals.length<2) return {p,cv:0};
+    const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+    const std = Math.sqrt(vals.reduce((a,b)=>a+(b-avg)**2,0)/vals.length);
+    return {p, cv:(std/avg)*100};
+  }).sort((a,b)=>b.cv-a.cv).slice(0,10);
+
+  destroyChart('chart-dispersion');
+  charts['chart-dispersion'] = new Chart(document.getElementById('chart-dispersion'), {
+    type:'bar',
+    data:{
+      labels: prodVariance.map(d=>d.p.name.substring(0,20)),
+      datasets:[{
+        label:'Coef. Variação (%)',
+        data: prodVariance.map(d=>+d.cv.toFixed(1)),
+        backgroundColor: prodVariance.map(d=>d.cv>15?'rgba(244,63,94,.6)':d.cv>8?'rgba(245,158,11,.6)':'rgba(30,201,138,.6)'),
+        borderColor: prodVariance.map(d=>d.cv>15?'#F43F5E':d.cv>8?'#F59E0B':'#1EC98A'),
+        borderWidth:1
+      }]
+    },
+    options: chartOpts('%')
+  });
+}
+
+function chartOpts(unit='') {
+  return {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{labels:{color:'#A09890',font:{family:'Jost',size:11},boxWidth:12}},
+      tooltip:{
+        backgroundColor:'rgba(14,12,11,.95)',borderColor:'rgba(255,255,255,.1)',borderWidth:1,
+        titleColor:'#F5F1EB',bodyColor:'#A09890',
+        callbacks:{label:ctx=>' '+ctx.dataset.label+': '+(unit==='R$'?'R$ ':'')+ctx.parsed.y+(unit==='%'?'%':'')}
+      }
+    },
+    scales:{
+      x:{ticks:{color:'#6B6058',font:{family:'DM Mono',size:10}},grid:{color:'rgba(255,255,255,.03)'}},
+      y:{ticks:{color:'#6B6058',font:{family:'DM Mono',size:10},callback:v=>unit==='R$'?'R$ '+v:v+unit},grid:{color:'rgba(255,255,255,.04)'}}
+    }
+  };
+}
+
+function destroyChart(id) { if(charts[id]){charts[id].destroy();delete charts[id];} }
+
+// ── RANKING ──
+function renderRanking() {
+  const ranking = UNITS.map(u => {
+    const ratios = PRODUCTS.map(p => { const v=PRICES[p.id][u.id]; return v?v/p.ref:null; }).filter(Boolean);
+    if (!ratios.length) return null;
+    return {u, idx: ratios.reduce((a,b)=>a+b,0)/ratios.length * 100};
+  }).filter(Boolean).sort((a,b)=>b.idx-a.idx);
+  const max = ranking[0]?.idx || 100;
+  document.getElementById('ranking-body').innerHTML = ranking.map((r,i) => {
+    const numClass = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const color = r.idx>125?'#F43F5E':r.idx>115?'#F59E0B':r.idx>105?'#00C8DC':'#1EC98A';
+    return `<div class="rank-row">
+      <div class="rank-num ${numClass}">${i+1}</div>
+      <div class="rank-name">${r.u.name}<br><span style="font-size:10px;color:var(--text3)">✈ ${r.u.airport} · ${r.u.state}</span></div>
+      <div class="rank-bar-wrap"><div class="rank-bar" style="width:${(r.idx/max*100).toFixed(0)}%;background:${color}"></div></div>
+      <div class="rank-value" style="color:${color}">${r.idx.toFixed(1)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── HISTORY ──
+function renderHistory() {
+  const sorted = [...HISTORY].sort((a,b)=>b.ts-a.ts).slice(0,15);
+  document.getElementById('dash-history').innerHTML = sorted.map(h => {
+    const u = UNITS.find(x=>x.id===h.unitId);
+    const p = PRODUCTS.find(x=>x.id===h.productId);
+    const col = h.newPrice > (h.oldPrice||0) ? 'var(--error)' : 'var(--success)';
+    return `<div class="history-item">
+      <div class="history-dot" style="background:${col}"></div>
+      <div class="history-time">${timeAgo(h.ts)}</div>
+      <div class="history-text">
+        <strong>${p?.name||h.productId}</strong> · ${u?.name||h.unitId}
+        ${h.oldPrice?`<span style="font-family:'DM Mono',monospace;color:var(--text3)"> R$${h.oldPrice.toFixed(2)} → </span>`:''}
+        <span style="font-family:'DM Mono',monospace;color:${col}">R$${h.newPrice.toFixed(2)}</span>
+      </div>
+    </div>`;
+  }).join('') || '<div style="color:var(--text3);font-size:12px">Nenhuma alteração ainda.</div>';
+}
+
+// ── ALERTS ──
+function renderAlerts() {
+  const alerts = [];
+  PRODUCTS.forEach(p => {
+    const vals = UNITS.map(u=>({u,v:PRICES[p.id][u.id]})).filter(x=>x.v);
+    if(vals.length<2) return;
+    const prices = vals.map(x=>x.v);
+    const mn=Math.min(...prices), mx=Math.max(...prices);
+    if((mx-mn)/mn > 0.20) {
+      alerts.push({p, mn, mx,
+        minU:vals.find(x=>x.v===mn).u,
+        maxU:vals.find(x=>x.v===mx).u,
+        spread:((mx-mn)/mn*100).toFixed(1)
+      });
+    }
+  });
+  document.getElementById('alert-count').textContent = alerts.length+' alertas';
+  document.getElementById('alert-count').className = 'badge '+(alerts.length>5?'badge-error':alerts.length>0?'badge-warning':'badge-success');
+  document.getElementById('alerts-body').innerHTML = alerts.length ? `
+    <table class="price-table" style="width:100%">
+      <thead><tr><th>Produto</th><th>Categoria</th><th>Mais barato</th><th>Mais caro</th><th>Spread</th><th>Status</th></tr></thead>
+      <tbody>${alerts.map(a=>`<tr>
+        <td><div class="product-name">${a.p.name}</div></td>
+        <td><span style="font-size:11px;color:var(--text3)">${a.p.cat}</span></td>
+        <td><span class="pcell lowest">R$ ${a.mn.toFixed(2)}</span> <span style="font-size:10px;color:var(--text3)">${a.minU.name}</span></td>
+        <td><span class="pcell highest">R$ ${a.mx.toFixed(2)}</span> <span style="font-size:10px;color:var(--text3)">${a.maxU.name}</span></td>
+        <td><span style="font-family:'DM Mono',monospace;font-size:13px;color:${+a.spread>30?'var(--error)':'var(--warning)'}">+${a.spread}%</span></td>
+        <td><span class="badge ${+a.spread>30?'badge-error':'badge-warning'}">${+a.spread>30?'🔴 Crítico':'⚠ Atenção'}</span></td>
+      </tr>`).join('')}</tbody>
+    </table>` :
+    '<div style="color:var(--success);font-size:13px">✓ Sem inconsistências no momento.</div>';
+}
+
+// ── ADMIN PRICES TABLE (read-only overview) ──
+function renderAdminCategoryPills() {
+  const cats = ['all',...new Set(PRODUCTS.map(p=>p.cat))];
+  document.getElementById('cat-pills').innerHTML = cats.map(c=>`
+    <div class="filter-pill ${c===activeCategory?'active':''}" onclick="setCategory('${c}')">
+      ${c==='all'?'Todos':c}
+    </div>`).join('');
+}
+
+function setCategory(cat) {
+  activeCategory = cat;
+  renderAdminCategoryPills();
+  renderAdminPricesTable();
+}
+
+function filterProducts() { renderAdminPricesTable(); }
+
+// ── GARDIL HELPERS ──
+function onGardilUnitChange() {
+  gardilPending = {};
+  gardilUnitId  = document.getElementById('gardil-unit-select').value;
+  updateGardilPendingLabel();
+  renderAdminPricesTable();
+}
+
+function onGardilPriceInput(el, pid) {
+  const val = parseFloat(el.value);
+  if (!isNaN(val) && val > 0) {
+    gardilPending[pid] = val;
+    el.classList.add('changed');
+  } else {
+    delete gardilPending[pid];
+    el.classList.remove('changed');
+  }
+  updateGardilPendingLabel();
+}
+
+function updateGardilPendingLabel() {
+  const count = Object.keys(gardilPending).length;
+  const el    = document.getElementById('gardil-pending-label');
+  if (el) el.textContent = count > 0 ? `${count} alteração${count>1?'ões':''} pendente${count>1?'s':''}` : '';
+}
+
+async function gardilSave() {
+  const count = Object.keys(gardilPending).length;
+  if (count === 0) { toast('Nenhuma alteração pendente.', 'info'); return; }
+  if (!gardilUnitId) return;
+
+  const unit     = UNITS.find(u=>u.id===gardilUnitId);
+  const changes  = [];
+  const priceRows = [];
+
+  Object.entries(gardilPending).forEach(([pid, newPrice]) => {
+    const oldPrice = PRICES[pid]?.[gardilUnitId] || null;
+    if (!PRICES[pid]) PRICES[pid] = {};
+    PRICES[pid][gardilUnitId] = newPrice;
+    const entry = {id:uid(), ts:Date.now(), unitId:gardilUnitId, productId:pid, oldPrice, newPrice};
+    HISTORY.unshift(entry);
+    saveHistoryEntry(entry);
+    changes.push({pid, oldPrice, newPrice});
+    priceRows.push({product_id: pid, unit_id: gardilUnitId, price: newPrice});
+  });
+
+  await savePricesToDB(priceRows);
+
+  // Notify admin with Gardil attribution
+  if (changes.length > 0) {
+    const notif = {
+      id: uid(), ts: Date.now(),
+      unitId: gardilUnitId,
+      unitName: (unit?.full || gardilUnitId) + ' (via Gardil)',
+      changes, notSold: 0, read: false,
+    };
+    NOTIFICATIONS.unshift(notif);
+    await saveNotification(notif);
+  }
+
+  gardilPending = {};
+  updateGardilPendingLabel();
+  renderAdminPricesTable();
+  renderKPIs();
+  toast(`✓ ${count} preço${count>1?'s':''} de "${unit?.name}" salvos!`, 'success');
+}
+
+function renderAdminPricesTable() {
+  const isGardil = currentUser === 'gardil';
+  const q = (document.getElementById('search-product')?.value||'').toLowerCase();
+  const prods = PRODUCTS.filter(p =>
+    (activeCategory==='all' || p.cat===activeCategory) &&
+    (!q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q))
+  );
+
+  document.getElementById('table-head').innerHTML = `<tr>
+    <th style="min-width:200px">Produto</th>
+    <th>Ref.</th>
+    ${UNITS.map(u => {
+      const isGardilUnit = isGardil && u.id === gardilUnitId;
+      const lastEdit = HISTORY.filter(h=>h.unitId===u.id).sort((a,b)=>b.ts-a.ts)[0];
+      const lastStr  = lastEdit ? timeAgo(lastEdit.ts) : '—';
+      return `<th style="min-width:${isGardilUnit?'120px':'90px'};${isGardilUnit?'background:rgba(0,200,220,.04);border-bottom:2px solid var(--accent)':''}">
+        <div style="white-space:nowrap;${isGardilUnit?'color:var(--accent)':''}">${u.name}${isGardilUnit?' ✏️':''}</div>
+        <div style="font-size:9px;color:var(--accent);margin-top:1px;font-weight:600">${u.airport}</div>
+        <div style="font-size:9px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:1px">${lastStr}</div>
+      </th>`;
+    }).join('')}
+    <th>Spread</th>
+    <th style="width:40px"></th>
+  </tr>`;
+
+  document.getElementById('table-body').innerHTML = prods.map(p => {
+    const vals   = UNITS.map(u=>PRICES[p.id]?.[u.id]).filter(Boolean);
+    const mn     = vals.length ? Math.min(...vals) : null;
+    const mx     = vals.length ? Math.max(...vals) : null;
+    const spread = (mn&&mx&&mn>0) ? ((mx-mn)/mn*100).toFixed(1) : '—';
+
+    return `<tr>
+      <td><div class="product-name">${p.name}</div><div class="product-cat">${p.cat}</div></td>
+      <td><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text3)">R$${p.ref.toFixed(2)}</span></td>
+      ${UNITS.map(u => {
+        const v          = PRICES[p.id]?.[u.id];
+        const isNS       = (NOT_SOLD[u.id]||[]).includes(p.id);
+        const isEditCol  = isGardil && u.id === gardilUnitId;
+        let cls = 'pcell';
+        if(v&&v===mn&&mn!==mx) cls+=' lowest';
+        else if(v&&v===mx&&mn!==mx) cls+=' highest';
+        else if(!v&&!isNS) cls+=' empty';
+        if (isNS) return `<td><span style="font-size:10px;color:var(--error);font-family:'DM Mono',monospace">✕ não vende</span></td>`;
+        if (isEditCol) {
+          const pending    = gardilPending[p.id];
+          const curVal     = pending !== undefined ? pending : (v || '');
+          const displayVal = curVal !== '' ? Number(curVal).toFixed(2) : '';
+          return `<td style="background:rgba(0,200,220,.03)">
+            <div style="display:flex;align-items:center;gap:4px">
+              <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text3)">R$</span>
+              <input type="number" step="0.01" min="0" value="${displayVal}" placeholder="0,00"
+                class="price-inline ${pending!==undefined?'changed':''}"
+                style="width:80px;padding:4px 6px;font-size:12px"
+                oninput="onGardilPriceInput(this,'${p.id}')"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();const inputs=document.querySelectorAll('#table-body .price-inline');const i=Array.from(inputs).indexOf(this);if(inputs[i+1])inputs[i+1].focus();}"
+              >
+            </div>
+          </td>`;
+        }
+        return `<td><span class="${cls}">${v?'R$'+v.toFixed(2):'—'}</span></td>`;
+      }).join('')}
+      <td><span style="font-family:'DM Mono',monospace;font-size:12px;color:${spread!=='—'&&+spread>20?'var(--error)':+spread>10?'var(--warning)':'var(--text3)'}">
+        ${spread!=='—'?'+'+spread+'%':'—'}
+      </span></td>
+      <td>
+        <button onclick="removeProduct('${p.id}')"
+          title="Remover produto"
+          style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px;
+                 padding:4px 6px;border-radius:4px;transition:all .15s;line-height:1"
+          onmouseover="this.style.color='var(--error)';this.style.background='rgba(244,63,94,.08)'"
+          onmouseout="this.style.color='var(--text3)';this.style.background='none'">
+          ✕
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── EXPORT CSV (admin full) ──
+function exportCSV() {
+  const rows = [['Produto','Categoria','Referência',...UNITS.map(u=>u.name)]];
+  PRODUCTS.forEach(p => {
+    rows.push([p.name, p.cat, p.ref, ...UNITS.map(u=>PRICES[p.id][u.id]||'')]);
+  });
+  const csv = rows.map(r=>r.join(';')).join('\n');
+  const blob = new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'priceiq-admin-'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+  toast('CSV completo exportado!','success');
+}
+
+// ═══════════════════════════════════════════════════
+//  CONFIG (admin)
+// ═══════════════════════════════════════════════════
+
+function initConfig() {
+  // Group units by airport group for display
+  const groups = [...new Set(UNITS.map(u=>u.group))];
+  let rows = '';
+  groups.forEach(g => {
+    const gUnits = UNITS.filter(u=>u.group===g);
+    rows += `<tr><td colspan="5" style="padding:8px 16px 4px;font-size:10px;text-transform:uppercase;
+      letter-spacing:.1em;color:var(--accent);font-weight:600;background:rgba(0,200,220,.03);
+      border-bottom:1px solid var(--border)">✈ Grupo ${g} — ${gUnits[0].airport} · ${gUnits[0].state}</td></tr>`;
+    gUnits.forEach(u => {
+      rows += `<tr>
+        <td><div class="product-name" style="font-size:12px">${u.full}</div></td>
+        <td><span style="font-size:11px;color:var(--text2)">${u.brand}</span></td>
+        <td><span class="badge badge-accent">${u.airport}</span></td>
+        <td><span class="badge badge-accent" style="background:rgba(123,97,255,.1);color:#7B61FF;border-color:rgba(123,97,255,.2)">${u.state}</span></td>
+        <td><span class="badge badge-success">● Ativo</span></td>
+      </tr>`;
+    });
+  });
+
+  document.getElementById('units-list').innerHTML = `
+    <table class="price-table" style="width:100%">
+      <thead><tr><th>Operação</th><th>Marca</th><th>Aeroporto</th><th>UF</th><th>Status</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+
+  const cats = [...new Set(PRODUCTS.map(p=>p.cat))];
+  document.getElementById('threshold-body').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+      ${cats.map(cat=>`<div>
+        <div style="font-size:12px;font-weight:500;margin-bottom:8px">${cat}</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <input type="range" min="5" max="50" value="20" style="flex:1;accent-color:var(--accent)"
+            oninput="this.nextElementSibling.textContent=this.value+'%'">
+          <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent);min-width:36px">20%</span>
+        </div>
+      </div>`).join('')}
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  SHARED / MODALS
+// ═══════════════════════════════════════════════════
+
+function showCSVModal()  { document.getElementById('modal-csv').style.display='flex'; }
+function showAddUnit()   { document.getElementById('modal-add-unit').style.display='flex'; }
+function showAddProduct() {
+  // Populate brand checkboxes from live UNITS brands
+  const brands = [...new Set(UNITS.map(u=>u.brand))].sort();
+  document.getElementById('np-brands-wrap').innerHTML = brands.map(b => `
+    <label class="brand-check-item checked" onclick="toggleBrandCheck(this)">
+      <input type="checkbox" value="${b}" checked>
+      <span class="brand-check-dot">✓</span>
+      <span>${b}</span>
+    </label>`).join('');
+  document.getElementById('modal-add-product').style.display='flex';
+}
+function toggleBrandCheck(el) {
+  el.classList.toggle('checked');
+  el.querySelector('input').checked = el.classList.contains('checked');
+  el.querySelector('.brand-check-dot').textContent = el.classList.contains('checked') ? '✓' : '';
+}
+function closeModal(id)  { document.getElementById(id).style.display='none'; }
+
+document.querySelectorAll('.modal-backdrop').forEach(m => {
+  m.addEventListener('click', e => { if(e.target===m) m.style.display='none'; });
+});
+
+async function addUnit() {
+  const name   = document.getElementById('nu-name').value.trim();
+  const group  = document.getElementById('nu-group').value.trim().toUpperCase();
+  const airport= document.getElementById('nu-airport').value.trim().toUpperCase();
+  const brand  = document.getElementById('nu-brand').value.trim();
+  const state  = document.getElementById('nu-state').value;
+  if(!name||!group||!airport||!brand) { toast('Preencha todos os campos.','error'); return; }
+
+  const id = (group + '-' + name).toLowerCase().replace(/[^a-z0-9]/g,'-').replace(/-+/g,'-');
+
+  // Prevent duplicates
+  if (UNITS.find(u=>u.id===id)) { toast('Já existe uma operação com este nome/grupo.','error'); return; }
+
+  const newUnit = {id, name: name.split('·')[0].trim(), full: name, group, airport, brand, state};
+  UNITS.push(newUnit);
+
+  // Initialize all products at ref price for this new unit
+  PRODUCTS.forEach(p => {
+    if (!PRICES[p.id]) PRICES[p.id] = {};
+    PRICES[p.id][id] = p.ref;
+  });
+
+  // Persist to Supabase
+  await saveUnitToDB(newUnit);
+  const priceRows = PRODUCTS.map(p => ({ product_id: p.id, unit_id: id, price: p.ref }));
+  await savePricesToDB(priceRows);
+
+  rebuildLoginDropdown();
+  closeModal('modal-add-unit');
+  document.getElementById('nu-name').value    = '';
+  document.getElementById('nu-group').value   = '';
+  document.getElementById('nu-airport').value = '';
+
+  initConfig();
+  renderAdminPricesTable();
+  toast('Operação "'+name+'" cadastrada! Já disponível no login (senha: 1234).','success');
+}
+
+async function addProduct() {
+  const name = document.getElementById('np-name').value.trim();
+  const cat  = document.getElementById('np-cat').value;
+  const ref  = parseFloat(document.getElementById('np-price').value);
+  if(!name || isNaN(ref) || ref <= 0) { toast('Preencha todos os campos corretamente.','error'); return; }
+
+  // Get selected brands
+  const checkedBrands = Array.from(document.querySelectorAll('#np-brands-wrap .brand-check-item.checked input'))
+    .map(el => el.value);
+  if (checkedBrands.length === 0) { toast('Selecione ao menos uma marca.','error'); return; }
+
+  const maxNum = PRODUCTS.reduce((m,p) => {
+    const n = parseInt(p.id.replace('p',''));
+    return isNaN(n) ? m : Math.max(m,n);
+  }, 0);
+  const id = 'p' + String(maxNum + 1).padStart(2,'0');
+
+  PRODUCTS.push({id, name, cat, ref});
+  PRICES[id] = {};
+
+  // Only initialize prices for units whose brand is selected
+  const targetUnits = UNITS.filter(u => checkedBrands.includes(u.brand));
+  targetUnits.forEach(u => { PRICES[id][u.id] = ref; });
+
+  await saveProductToDB({id, name, cat, ref});
+  if (targetUnits.length > 0) {
+    await savePricesToDB(targetUnits.map(u => ({ product_id: id, unit_id: u.id, price: ref })));
+  }
+
+  closeModal('modal-add-product');
+  document.getElementById('np-name').value  = '';
+  document.getElementById('np-price').value = '';
+
+  renderAdminPricesTable();
+  renderAdminCategoryPills();
+  const brandList = checkedBrands.join(', ');
+  toast(`Produto "${name}" adicionado para: ${brandList}`, 'success');
+}
+
+async function removeProduct(pid) {
+  const prod = PRODUCTS.find(p=>p.id===pid);
+  if (!prod) return;
+  if (!confirm('Remover "'+prod.name+'" de todas as operações?\n\nEsta ação não pode ser desfeita.')) return;
+
+  const idx = PRODUCTS.findIndex(p=>p.id===pid);
+  PRODUCTS.splice(idx, 1);
+  delete PRICES[pid];
+  Object.keys(NOT_SOLD).forEach(uid => {
+    NOT_SOLD[uid] = (NOT_SOLD[uid]||[]).filter(id=>id!==pid);
+  });
+
+  // Persist to Supabase
+  await deleteProductFromDB(pid);
+
+  renderAdminPricesTable();
+  renderAdminCategoryPills();
+  toast('Produto "'+prod.name+'" removido de todas as operações.','info');
+}
+
+function handleCSV(e) {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const lines = ev.target.result.split('\n').filter(l=>l.trim());
+    let count = 0;
+    lines.forEach(line => {
+      const parts = line.split(';');
+      if(parts.length < 2) return;
+      const name  = parts[0].trim();
+      const price = parseFloat(parts[1].replace(',','.'));
+      if(isNaN(price)||price<=0) return;
+      const prod = PRODUCTS.find(p=>p.name.toLowerCase()===name.toLowerCase());
+      if(prod && currentUser && currentUser !== 'admin') {
+        const old = PRICES[prod.id][currentUser]||null;
+        PRICES[prod.id][currentUser] = price;
+        storePending[prod.id] = price;
+        count++;
+      }
+    });
+    closeModal('modal-csv');
+    if(currentUser !== 'admin') {
+      renderStoreTable();
+      updateStorePendingBar();
+      updateStoreKPIs();
+    }
+    toast(`${count} preço(s) importado(s) via CSV!`,'success');
+  };
+  reader.readAsText(file,'UTF-8');
+}
+
+// ═══════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════
+
+function timeAgo(ts) {
+  const d = (Date.now()-ts)/1000;
+  if(d<60) return 'agora';
+  if(d<3600) return Math.floor(d/60)+'min atrás';
+  if(d<86400) return Math.floor(d/3600)+'h atrás';
+  return Math.floor(d/86400)+'d atrás';
+}
+
+function toast(msg, type='info') {
+  const icons = {success:'✓', error:'✗', info:'ℹ'};
+  const el = document.createElement('div');
+  el.className = 'toast '+type;
+  el.innerHTML = `<span style="color:${type==='success'?'var(--success)':type==='error'?'var(--error)':'var(--accent)'}">${icons[type]}</span> ${msg}`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => {
+    el.style.transition='all .3s'; el.style.opacity='0'; el.style.transform='translateX(20px)';
+    setTimeout(()=>el.remove(),300);
+  }, 3500);
+}
+
+// ── Boot: load data from Supabase then show login ──
+(async () => {
+  await loadAllFromSupabase();
+  rebuildLoginDropdown();
+  // Hide loading, show login
+  document.getElementById('loading-overlay').style.display = 'none';
+  document.getElementById('login-screen').style.display    = 'flex';
+})();
+</script>
+</body>
+</html>
